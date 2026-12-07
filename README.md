@@ -7,14 +7,27 @@
 - การ์ดจอ VRAM 8GB ขึ้นไป (NVIDIA / AMD / Intel Arc)
 - พื้นที่ว่าง ~5GB + อินเทอร์เน็ตตอนติดตั้งครั้งแรก
 
-## วิธีใช้
-1. **ดาวน์โหลด weights จาก Hugging Face:**
+## วิธีใช้ (2 options)
+
+### 🚀 Option 1: One-Click Installer (แนะนำ)
+1. ดาวน์โหลด `install-onclick.bat` จาก repo นี้
+2. Double-click → setup ทั้งหมดอัตโนมัติ (clone code + download models + install Python)
+3. รอ ~10-20 นาที (ขึ้นกับเน็ต)
+
+### 🔧 Option 2: Manual Setup
+1. **Clone repo:**
+   ```bash
+   git clone https://github.com/kalvinmoonlight-svg/folder-chat-github.git
+   cd folder-chat-github
+   ```
+2. **ดาวน์โหลด models จาก Hugging Face:**
    - ไปที่: https://huggingface.co/noppanan12345/folder-chat-models
    - ดาวน์โหลดไฟล์ `.gguf` ทั้งหมดใส่โฟลเดอร์ `models/`
    - หรือใช้คำสั่ง: `hf download noppanan12345/folder-chat-models`
-2. ดับเบิลคลิก `1-ติดตั้ง.bat` (ครั้งแรกครั้งเดียว ~10-20 นาที)
-3. คัดลอกไฟล์ที่ต้องการค้นหา ใส่โฟลเดอร์ `ใส่ไฟล์ตรงนี้`
-4. ดับเบิลคลิก `2-เปิดใช้งาน.bat` แล้วหน้าแชทจะเปิดในเบราว์เซอร์
+3. **รัน installer:**
+   - ดับเบิลคลิก `1-ติดตั้ง.bat` (ครั้งแรกครั้งเดียว ~10-20 นาที)
+4. คัดลอกไฟล์ที่ต้องการค้นหา ใส่โฟลเดอร์ `ใส่ไฟล์ตรงนี้`
+5. ดับเบิลคลิก `2-เปิดใช้งาน.bat` แล้วหน้าแชทจะเปิดในเบราว์เซอร์
 
 ## ไฟล์ที่รองรับ
 `.xlsx` `.xlsm` `.csv` `.txt` `.md` `.docx` `.pdf` (ข้อความอย่างเดียว)
