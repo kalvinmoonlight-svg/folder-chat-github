@@ -13,27 +13,22 @@
 - การ์ดจอ VRAM 8GB ขึ้นไป (NVIDIA / AMD / Intel Arc)
 - พื้นที่ว่าง ~5GB + อินเทอร์เน็ตตอนติดตั้งครั้งแรก
 
-## วิธีใช้ (2 options)
+## 🚀 วิธีใช้งาน (3 ขั้นตอนง่าย ๆ)
 
-### 🚀 Option 1: One-Click Installer (แนะนำ)
-1. ดาวน์โหลด `install-onclick.bat` จาก repo นี้
-2. Double-click → setup ทั้งหมดอัตโนมัติ (clone code + download models + install Python)
-3. รอ ~10-20 นาที (ขึ้นกับเน็ต)
+### **Step 1: ดาวน์โหลด**
+1. ไปที่: https://github.com/kalvinmoonlight-svg/folder-chat-github/releases/tag/v1.0.0
+2. ดาวน์โหลด `FolderChat-v1.0.0.zip` (186 MB)
+3. แตก ZIP → ได้โฟลเดอร์ `folder-chat`
 
-### 🔧 Option 2: Manual Setup
-1. **Clone repo:**
-   ```bash
-   git clone https://github.com/kalvinmoonlight-svg/folder-chat-github.git
-   cd folder-chat-github
-   ```
-2. **ดาวน์โหลด models จาก Hugging Face:**
-   - ไปที่: https://huggingface.co/noppanan12345/folder-chat-models
-   - ดาวน์โหลดไฟล์ `.gguf` ทั้งหมดใส่โฟลเดอร์ `models/`
-   - หรือใช้คำสั่ง: `hf download noppanan12345/folder-chat-models`
-3. **รัน installer:**
-   - ดับเบิลคลิก `1-ติดตั้ง.bat` (ครั้งแรกครั้งเดียว ~10-20 นาที)
-4. คัดลอกไฟล์ที่ต้องการค้นหา ใส่โฟลเดอร์ `ใส่ไฟล์ตรงนี้`
-5. ดับเบิลคลิก `2-เปิดใช้งาน.bat` แล้วหน้าแชทจะเปิดในเบราว์เซอร์
+### **Step 2: ติดตั้ง**
+1. ดับเบิลคลิก `install-onclick.bat`
+2. รอ ~10-20 นาที (โปรแกรมจะดาวน์โหลด models อัตโนมัติ)
+3. เสร็จแล้วกด OK
+
+### **Step 3: ใช้งาน**
+1. คัดลอกไฟล์ที่ต้องการค้นหา ใส่โฟลเดอร์ `ใส่ไฟล์ตรงนี้/`
+2. ดับเบิลคลิก `2-เปิดใช้งาน.bat`
+3. หน้าแชทจะเปิดในเบราว์เซอร์ — ใช้งานได้เลย!
 
 ## ไฟล์ที่รองรับ
 `.xlsx` `.xlsm` `.csv` `.txt` `.md` `.docx` `.pdf` (ข้อความอย่างเดียว)
@@ -61,12 +56,19 @@ folder-chat/
 └── ใส่ไฟล์ตรงนี้/          # โฟลเดอร์ให้ผู้ใช้วางไฟล์
 ```
 
-## License
+## 🔗 ลิงก์สำคัญ
+- **GitHub Repo**: https://github.com/kalvinmoonlight-svg/folder-chat-github
+- **Hugging Face Models**: https://huggingface.co/noppanan12345/folder-chat-models
+- **Release v1.0.0**: https://github.com/kalvinmoonlight-svg/folder-chat-github/releases/tag/v1.0.0
+
+---
+
+## 📜 License
 - Model: Apache 2.0 (Qwen3-4B-Instruct)
 - llama.cpp: MIT
 - Code: MIT
 
-## Known Issues
+## ⚠️ Known Issues
 - PDF ภาษาไทยบางไฟล์ ข้อความอาจเพี้ยน (ขึ้นกับฟอนต์/โปรแกรมที่สร้าง)
 - ยังไม่รองรับ .xls / .doc เก่า (ให้ Save As เป็น .xlsx / .docx ก่อน)
 - PDF ภาพสแกน (OCR) ยังไม่รองรับ
