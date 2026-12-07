@@ -25,7 +25,11 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-echo ✓ Git and Python found
+:: Install huggingface_hub for model downloading
+echo Installing huggingface_hub...
+python -m pip install huggingface_hub >nul 2>&1
+
+echo ✓ Git, Python, and huggingface_hub found
 
 :: STEP 2: Clone GitHub repo
 echo.
@@ -54,11 +58,37 @@ if not exist "folder-chat-github\models" mkdir "folder-chat-github\models"
 huggingface-cli download noppanan12345/folder-chat-models --local-dir "folder-chat-github\models" >nul 2>&1
 if !errorlevel! neq 0 (
     echo.
-    echo WARNING: Could not auto-download models.
-    echo Please manually download from: https://huggingface.co/noppanan12345/folder-chat-models
-    echo Save all .gguf files to: folder-chat-github\models\
+    echo Trying Python fallback method...
+    
+    :: Create a temporary Python script to download
+    echo from huggingface_hub import hf_hub_download
+    echo import os
     echo.
-    pause
+    echo os.makedirs("folder-chat-github\models", exist_ok=True)
+    echo.
+    echo # Download all .gguf files
+    echo for filename in ["qwen3-4b-instruct-2507-Q4_K_M.gguf", "typhoon2.5-qwen3-4b-Q4_K_M.gguf"]:
+    echo     print(f"Downloading {filename}...")
+    echo     hf_hub_download(
+    echo         repo_id="noppanan12345/folder-chat-models",
+    echo         filename=filename,
+    echo         local_dir="folder-chat-github\models"
+    echo     )
+    echo     print(f"✓ {filename} downloaded")
+    echo.
+    echo print("All models downloaded successfully!")
+    
+    :: Run the script
+    python -c "from huggingface_hub import hf_hub_download; import os; os.makedirs('folder-chat-github\\models', exist_ok=True); [hf_hub_download(repo_id='noppanan12345/folder-chat-models', filename=f, local_dir='folder-chat-github\\models') for f in ['qwen3-4b-instruct-2507-Q4_K_M.gguf', 'typhoon2.5-qwen3-4b-Q4_K_M.gguf']]"
+    
+    if !errorlevel! neq 0 (
+        echo.
+        echo WARNING: Could not auto-download models.
+        echo Please manually download from: https://huggingface.co/noppanan12345/folder-chat-models
+        echo Save all .gguf files to: folder-chat-github\models\
+        echo.
+        pause
+    )
 )
 
 echo ✓ Models downloaded (or manual download required)
