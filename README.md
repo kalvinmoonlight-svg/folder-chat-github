@@ -8,7 +8,10 @@
 - พื้นที่ว่าง ~5GB + อินเทอร์เน็ตตอนติดตั้งครั้งแรก
 
 ## วิธีใช้
-1. **ดาวน์โหลด** weights จาก [GitHub Releases](https://github.com/YOUR_USERNAME/folder-chat/releases) หรือไฟล์ในโฟลเดอร์ `models/`
+1. **ดาวน์โหลด weights จาก Hugging Face:**
+   - ไปที่: https://huggingface.co/noppanan12345/folder-chat-models
+   - ดาวน์โหลดไฟล์ `.gguf` ทั้งหมดใส่โฟลเดอร์ `models/`
+   - หรือใช้คำสั่ง: `hf download noppanan12345/folder-chat-models`
 2. ดับเบิลคลิก `1-ติดตั้ง.bat` (ครั้งแรกครั้งเดียว ~10-20 นาที)
 3. คัดลอกไฟล์ที่ต้องการค้นหา ใส่โฟลเดอร์ `ใส่ไฟล์ตรงนี้`
 4. ดับเบิลคลิก `2-เปิดใช้งาน.bat` แล้วหน้าแชทจะเปิดในเบราว์เซอร์
