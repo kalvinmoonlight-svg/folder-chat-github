@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผู้ช่วยค้นหาข้อมูลในโฟลเดอร์</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#f6f5f2; --panel:#ffffff; --ink:#1f2328; --muted:#6b7078; --line:#e4e2dc;
+    --accent:#1f6f5c; --accent-soft:#e3f1ec; --warn:#8a5a00; --warn-soft:#fff4d6; --none:#f0efeb;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font-family:"Leelawadee UI","Sarabun","Noto Sans Thai",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+  .app{display:grid;grid-template-columns:280px 1fr;height:100vh}
+  aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+  aside h1{font-size:17px;margin:0;line-height:1.35}
+  .sub{color:var(--muted);font-size:12.5px}
+  .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  .files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .files li{font-size:13px;padding:6px 8px;border-radius:6px;background:#faf9f7;display:flex;justify-content:space-between;gap:8px}
+  .files li .n{color:var(--muted);white-space:nowrap}
+  .files li.err{background:var(--warn-soft);color:var(--warn)}
+  .files li.skip{background:#f1f0ec;color:var(--muted)}
+  .files li{flex-wrap:wrap}
+  .files li .why{flex-basis:100%;font-size:11.5px;line-height:1.4}
+  .sum{font-size:12px;color:var(--muted);margin-top:6px}
+  .prog{font-size:12.5px;color:var(--accent)}
+  .bar{height:6px;background:#e9e7e1;border-radius:4px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .row2{display:flex;gap:8px;flex-wrap:wrap}
+  .banner{background:#3a3a3a;color:#fff;padding:10px 32px;font-size:14px;display:none}
+  .banner.show{display:block}
+  .files .empty{color:var(--muted);background:none;padding:0}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:13.5px}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .path{font-size:12px;color:var(--muted);word-break:break-all}
+  main{display:flex;flex-direction:column;height:100vh;min-width:0}
+  #log{flex:1;overflow:auto;padding:28px 32px;display:flex;flex-direction:column;gap:18px}
+  .q{align-self:flex-end;background:var(--accent);color:#fff;padding:10px 14px;border-radius:14px 14px 4px 14px;max-width:70%;white-space:pre-wrap}
+  .a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);padding:14px 16px;border-radius:14px 14px 14px 4px;max-width:min(760px,85%)}
+  .a.none{background:var(--none)}
+  .a.calc{background:var(--warn-soft);border-color:#f0dca6}
+  .hint{color:var(--muted);font-size:13px;margin-top:4px}
+  .a .text{white-space:pre-wrap}
+  .cite{border:none;background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:0 6px;margin:0 1px;font-size:12.5px;font-weight:600}
+  .flag{margin-top:10px;background:var(--warn-soft);color:var(--warn);padding:6px 10px;border-radius:6px;font-size:13px}
+  .srcs{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .src{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:#fcfcfb;transition:background .3s}
+  .src.cited{border-color:#b7d8cd}
+  .src.hl{background:var(--accent-soft)}
+  .src .head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .src .lab{font-weight:600}
+  .src .body{color:#41464d;margin-top:3px;word-break:break-word}
+  .src .ctx{color:#9a9ea5;font-size:12.5px;margin-top:2px;word-break:break-word}
+  .src .hit{color:var(--ink);font-weight:600}
+  .src .open{border:none;background:none;color:var(--accent);font-size:12.5px;padding:0;white-space:nowrap}
+  details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:8px}
+  .meta{color:var(--muted);font-size:12px;margin-top:8px}
+  .wait{color:var(--muted);font-style:italic}
+  .err{color:#a33}
+  .hello{margin:auto;text-align:center;color:var(--muted);max-width:460px}
+  .hello b{color:var(--ink)}
+  form{border-top:1px solid var(--line);background:var(--panel);padding:14px 32px;display:flex;gap:10px}
+  textarea{flex:1;resize:none;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;height:46px;max-height:140px;outline:none}
+  textarea:focus{border-color:var(--accent)}
+  .send{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:0 20px;font-size:15px}
+  .send:disabled{opacity:.5;cursor:default}
+  @media (max-width:760px){.app{grid-template-columns:1fr}aside{display:none}#log,form{padding-left:14px;padding-right:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div>
+      <h1>ผู้ช่วยค้นหาข้อมูลในโฟลเดอร์</h1>
+      <div class="sub">ทำงานในเครื่องนี้ทั้งหมด ข้อมูลไม่ถูกส่งออกไปไหน</div>
+    </div>
+    <div>
+      <div class="label">ไฟล์ที่อ่านแล้ว</div>
+      <ul class="files" id="files"><li class="empty">กำลังโหลด…</li></ul>
+      <div class="sum" id="sum"></div>
+      <div id="prog"></div>
+    </div>
+    <div class="row2"><button class="btn" id="reindex">อ่านไฟล์ใหม่</button><button class="btn" id="openDir">เปิดโฟลเดอร์</button></div>
+    <div>
+      <div class="label">โฟลเดอร์ข้อมูล</div>
+      <div class="path" id="dir"></div>
+    </div>
+    <div>
+      <div class="label">โมเดล AI</div>
+      <div class="path" id="model"></div>
+    </div>
+  </aside>
+  <main>
+    <div class="banner" id="gone">โปรแกรมปิดแล้ว — ถ้าจะใช้ต่อ ให้ดับเบิลคลิก 2-เปิดใช้งาน.bat ใหม่</div>
+    <div id="log">
+      <div class="hello" id="hello">
+        <p><b>ถามข้อมูลจากไฟล์ Excel / CSV / TXT ได้เลย</b></p>
+        <p>เช่น "ลูกค้าชื่อสมชายเบอร์อะไร" หรือ "สินค้ารหัส P-1001 ราคาเท่าไหร่"<br>ทุกคำตอบจะบอกว่ามาจากไฟล์ไหน แถวไหน ถ้าไม่เจอจะตอบว่าไม่พบ</p>
+      </div>
+    </div>
+    <form id="f">
+      <textarea id="q" placeholder="พิมพ์คำถาม แล้วกด Enter (Shift+Enter = ขึ้นบรรทัดใหม่)" autofocus></textarea>
+      <button class="send" id="send" type="submit">ถาม</button>
+    </form>
+  </main>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let busy = false, turn = 0;
+
+async function api(path, body){
+  const r = await fetch(path, body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const d = await r.json().catch(() => ({error:"ตอบกลับผิดรูปแบบ"}));
+  if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+  return d;
+}
+
+function shortNote(f){
+  if (f.error) return "อ่านไม่ได้";
+  if (f.note && f.chunks === 0) return f.note.startsWith("ข้าม") ? "ข้าม" : "ไม่รองรับ";
+  if (f.note) return `${f.chunks.toLocaleString()} รายการ (บางส่วน)`;
+  return `${f.chunks.toLocaleString()} รายการ`;
+}
+
+function showFiles(d){
+  const ul = $("#files");
+  $("#dir").textContent = d.data_dir || "";
+  $("#model").textContent = d.model || "-";
+  const files = d.files || [];
+  if (!files.length){
+    ul.innerHTML = d.indexing ? '<li class="empty">กำลังอ่านไฟล์…</li>'
+      : '<li class="empty">ยังไม่มีไฟล์ — กด "เปิดโฟลเดอร์" แล้วคัดลอกไฟล์ Excel / CSV / TXT ใส่ จากนั้นกด "อ่านไฟล์ใหม่"</li>';
+  } else {
+    ul.innerHTML = files.map(f => {
+      const cls = f.error ? "err" : (f.note && f.chunks === 0 ? "skip" : "");
+      const why = f.error || f.note;
+      return `<li class="${cls}"><span>${esc(f.path)}</span><span class="n">${esc(shortNote(f))}</span>${why ? `<span class="why">${esc(why)}</span>` : ""}</li>`;
+    }).join("");
+  }
+  const ok = files.filter(f => f.chunks > 0), rows = ok.reduce((n, f) => n + f.chunks, 0);
+  $("#sum").textContent = files.length ? `ค้นได้ ${ok.length} ไฟล์ · ${rows.toLocaleString()} แถว (เพดาน ${(d.limits?.rows ?? 0).toLocaleString()} แถว)` : "";
+  const pr = d.progress || {};
+  $("#prog").innerHTML = d.indexing
+    ? `<div class="prog">กำลังอ่านไฟล์ ${pr.done ?? 0}/${pr.total ?? "?"} · ${(pr.rows ?? 0).toLocaleString()} แถว</div><div class="bar"><i style="width:${pr.total ? Math.round(100 * pr.done / pr.total) : 5}%"></i></div>`
+    : "";
+  $("#reindex").disabled = !!d.indexing;
+}
+
+let polling = null;
+async function loadStatus(){
+  try {
+    const d = await api("/api/status"); showFiles(d);
+    if (d.indexing && !polling) polling = setInterval(loadStatus, 1000);
+    if (!d.indexing && polling){ clearInterval(polling); polling = null; }
+  } catch(e){ serverGone(); }
+}
+
+function serverGone(){
+  $("#gone").classList.add("show"); $("#send").disabled = true; $("#q").disabled = true;
+  if (polling){ clearInterval(polling); polling = null; }
+}
+
+$("#reindex").onclick = async () => { try { await api("/api/reindex", {}); } catch(e){ alert(e.message); } loadStatus(); };
+$("#openDir").onclick = async () => { try { await api("/api/open_folder", {}); } catch(e){ alert(e.message); } };
+
+// บอกโปรแกรมว่าหน้านี้ยังเปิดอยู่ (ปิดหน้า → โปรแกรมปิดตัวเองเพื่อคืนหน่วยความจำการ์ดจอ)
+const ping = () => fetch("/api/ping", {method:"POST"}).catch(serverGone);
+ping(); setInterval(ping, 15000);
+addEventListener("pagehide", () => navigator.sendBeacon("/api/bye"));
+
+function srcCard(s, id){
+  return `<div class="src ${s.cited ? "cited" : ""}" id="${id}-s${s.n}">
+    <div class="head"><span class="lab">[${s.n}] ${esc(s.label)}</span>
+    <button class="open" data-path="${esc(s.path)}">เปิดไฟล์</button></div>
+    ${(s.before || []).map(t => `<div class="ctx">${esc(t)}</div>`).join("")}
+    <div class="body ${(s.before?.length || s.after?.length) ? "hit" : ""}">${esc(s.text)}</div>
+    ${(s.after || []).map(t => `<div class="ctx">${esc(t)}</div>`).join("")}</div>`;
+}
+
+function render(d, id){
+  const text = esc(d.answer).replace(/\[(\d+)\]/g, (m, n) => `<button class="cite" data-t="${id}" data-n="${n}">${n}</button>`);
+  const cited = d.sources.filter(s => s.cited), other = d.sources.filter(s => !s.cited);
+  let h = `<div class="text">${text}</div>`;
+  if (d.kind === "not_found") h += `<div class="hint">ลองพิมพ์ชื่อสินค้า รหัส หรือคำที่น่าจะอยู่ในไฟล์ หรือเปิดดูผลค้นหาใกล้เคียงด้านล่าง</div>`;
+  if (d.note) h += `<div class="flag">ℹ️ ${esc(d.note)}</div>`;
+  if (d.flags && d.flags.length) h += `<div class="flag">⚠️ ระบบตรวจพบจุดที่ควรเช็ค: ${esc(d.flags.join(", "))} — โปรดเปิดไฟล์ตรวจอีกครั้ง</div>`;
+  if (cited.length && d.kind === "calc") h += `<div class="label" style="margin-top:10px">ข้อมูลที่เกี่ยวข้อง</div>`;
+  if (cited.length) h += `<div class="srcs">${cited.map(s => srcCard(s, id)).join("")}</div>`;
+  if (other.length) h += `<details ${d.not_found || !cited.length ? "" : ""}><summary>ผลค้นหาอื่นที่ใกล้เคียง (${other.length})</summary><div class="srcs">${other.map(s => srcCard(s, id)).join("")}</div></details>`;
+  const s = d.stats || {};
+  if (s.seconds) h += `<div class="meta">ตอบใน ${s.seconds} วินาที</div>`;
+  return h;
+}
+
+document.addEventListener("click", async e => {
+  const c = e.target.closest(".cite");
+  if (c){
+    const el = document.getElementById(`${c.dataset.t}-s${c.dataset.n}`);
+    if (el){ const det = el.closest("details"); if (det) det.open = true; el.scrollIntoView({behavior:"smooth", block:"nearest"}); el.classList.add("hl"); setTimeout(() => el.classList.remove("hl"), 1400); }
+  }
+  const o = e.target.closest(".open");
+  if (o){ try { await api("/api/open", {path:o.dataset.path}); } catch(err){ alert(err.message); } }
+});
+
+$("#f").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#q").value.trim();
+  if (!q || busy) return;
+  busy = true; $("#send").disabled = true; $("#q").value = "";
+  const hello = $("#hello"); if (hello) hello.remove();
+  const id = "t" + (++turn), log = $("#log");
+  log.insertAdjacentHTML("beforeend", `<div class="q">${esc(q)}</div><div class="a" id="${id}"><span class="wait">กำลังค้นหาและเรียบเรียงคำตอบ…</span></div>`);
+  log.scrollTop = log.scrollHeight;
+  const box = document.getElementById(id);
+  try {
+    const d = await api("/api/ask", {q});
+    if (d.kind === "not_found") box.classList.add("none");
+    if (d.kind === "calc") box.classList.add("calc");
+    box.innerHTML = render(d, id);
+  } catch(err){ box.innerHTML = `<span class="err">${esc(err.message)}</span>`; }
+  busy = false; $("#send").disabled = false; $("#q").focus();
+  log.scrollTop = log.scrollHeight;
+};
+
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("#f").requestSubmit(); } });
+loadStatus();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Runtime artifacts (ไม่ commit)
+runtime/
+logs/
+app/__pycache__/
+*.pyc
+*.pyo
+_dev/
+_to_delete/
+
+# Model weights — ใช้ LFS (ไม่ ignore)
+# models/*.gguf
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Storedev/release/

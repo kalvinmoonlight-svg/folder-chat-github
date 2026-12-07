@@ -1,0 +1,2 @@
+﻿qwen3-4b-instruct-2507-Q4_K_M : load 2s | VRAM before=2347MB loaded=5975MB after-eval=5976MB (model ~ 3629MB)
+typhoon2.5-qwen3-4b-Q4_K_M : load 2s | VRAM before=2260MB loaded=5963MB after-eval=5993MB (model ~ 3733MB)

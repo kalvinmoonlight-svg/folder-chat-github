@@ -1,0 +1,481 @@
+[
+ {
+  "q": "เบอร์โทรคุณสมชาย",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "081-234-5678 [1]",
+  "flags": [],
+  "stats": {
+   "seconds": 1.36,
+   "prompt_tokens": 1246,
+   "completion_tokens": 16,
+   "gen_tok_per_s": 66.6,
+   "prompt_tok_per_s": 1119.8
+  },
+  "wall_s": 1.59,
+  "sources": [
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 2",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 3",
+   "รายงานซ่อม.xlsx › ชีท งานซ่อม › แถว 5",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 10",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 11"
+  ]
+ },
+ {
+  "q": "ลูกค้ารหัส C007 ชื่ออะไร",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "ธนพล วงศ์ใหญ่ [1]",
+  "flags": [],
+  "stats": {
+   "seconds": 0.87,
+   "prompt_tokens": 1192,
+   "completion_tokens": 12,
+   "gen_tok_per_s": 67.0,
+   "prompt_tok_per_s": 980.1
+  },
+  "wall_s": 0.87,
+  "sources": [
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 8",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 2",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 10",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 11",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 9"
+  ]
+ },
+ {
+  "q": "ลูกค้าที่อยู่ภูเก็ตชื่ออะไร",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "นภา สุขสันต์ [1]",
+  "flags": [],
+  "stats": {
+   "seconds": 0.88,
+   "prompt_tokens": 1195,
+   "completion_tokens": 13,
+   "gen_tok_per_s": 67.1,
+   "prompt_tok_per_s": 984.5
+  },
+  "wall_s": 0.88,
+  "sources": [
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 5",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 2",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 10",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 11",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 9"
+  ]
+ },
+ {
+  "q": "ใบงาน RP-2611-004 สถานะอะไร",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "สถานะ: กำลังซ่อม [1]",
+  "flags": [],
+  "stats": {
+   "seconds": 1.19,
+   "prompt_tokens": 1526,
+   "completion_tokens": 14,
+   "gen_tok_per_s": 64.3,
+   "prompt_tok_per_s": 1057.3
+  },
+  "wall_s": 1.19,
+  "sources": [
+   "รายงานซ่อม.xlsx › ชีท งานซ่อม › แถว 8",
+   "รายงานซ่อม.xlsx › ชีท งานซ่อม › แถว 6",
+   "รายงานซ่อม.xlsx › ชีท งานซ่อม › แถว 7",
+   "รายงานซ่อม.xlsx › ชีท งานซ่อม › แถว 9",
+   "รายงานซ่อม.xlsx › ชีท งานซ่อม › แถว 5"
+  ]
+ },
+ {
+  "q": "เครื่องที่จอฟ้าบลูสกรีนเป็นของใคร",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "เครื่องที่จอฟ้าบลูสกรีนเป็นของ วิชัย มั่นคง [1]",
+  "flags": [],
+  "stats": {
+   "seconds": 1.29,
+   "prompt_tokens": 1267,
+   "completion_tokens": 32,
+   "gen_tok_per_s": 66.0,
+   "prompt_tok_per_s": 962.3
+  },
+  "wall_s": 1.29,
+  "sources": [
+   "รายงานซ่อม.xlsx › ชีท งานซ่อม › แถว 6",
+   "สินค้า.csv › แถว 2",
+   "สินค้า.csv › แถว 3",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 9",
+   "บันทึกประชุม.txt › บรรทัด 5"
+  ]
+ },
+ {
+  "q": "ราคา RTX 4060 เท่าไหร่",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "10900 [1]",
+  "flags": [],
+  "stats": {
+   "seconds": 0.62,
+   "prompt_tokens": 1032,
+   "completion_tokens": 9,
+   "gen_tok_per_s": 66.0,
+   "prompt_tok_per_s": 1114.5
+  },
+  "wall_s": 0.62,
+  "sources": [
+   "สินค้า.csv › แถว 2",
+   "สินค้า.csv › แถว 3",
+   "ลูกค้า.xlsx › ชีท ประวัติซื้อ › แถว 7",
+   "สินค้า.csv › แถว 6",
+   "สินค้า.csv › แถว 5"
+  ]
+ },
+ {
+  "q": "Intel Arc A750 เหลือในสต็อกกี่ตัว",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "เหลือ 3 ตัว [1]",
+  "flags": [],
+  "stats": {
+   "seconds": 0.61,
+   "prompt_tokens": 1037,
+   "completion_tokens": 11,
+   "gen_tok_per_s": 67.5,
+   "prompt_tok_per_s": 1097.3
+  },
+  "wall_s": 0.62,
+  "sources": [
+   "สินค้า.csv › แถว 4",
+   "บันทึกประชุม.txt › บรรทัด 6",
+   "บันทึกประชุม.txt › บรรทัด 5"
+  ]
+ },
+ {
+  "q": "ลาป่วยติดกันเกินกี่วันต้องมีใบรับรองแพทย์",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "ลาป่วยติดกันเกิน 3 วันต้องมีใบรับรองแพทย์ [1]",
+  "flags": [],
+  "stats": {
+   "seconds": 0.68,
+   "prompt_tokens": 742,
+   "completion_tokens": 28,
+   "gen_tok_per_s": 68.9,
+   "prompt_tok_per_s": 732.0
+  },
+  "wall_s": 0.69,
+  "sources": [
+   "ระเบียบบริษัท.txt › บรรทัด 9"
+  ]
+ },
+ {
+  "q": "ลาพักร้อนได้ปีละกี่วัน",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "ลาพักร้อนได้ปีละ 10 วันทำงาน [1][2][3]",
+  "flags": [],
+  "stats": {
+   "seconds": 1.03,
+   "prompt_tokens": 1179,
+   "completion_tokens": 25,
+   "gen_tok_per_s": 67.5,
+   "prompt_tok_per_s": 973.8
+  },
+  "wall_s": 1.03,
+  "sources": [
+   "ระเบียบบริษัท.txt › บรรทัด 8",
+   "ระเบียบบริษัท.txt › บรรทัด 10",
+   "ระเบียบบริษัท.txt › บรรทัด 9",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 6"
+  ]
+ },
+ {
+  "q": "เบิกค่าที่พักต่างจังหวัดได้คืนละเท่าไหร่",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "คืนละ 1,500 บาท [1][2][4]",
+  "flags": [],
+  "stats": {
+   "seconds": 0.88,
+   "prompt_tokens": 1127,
+   "completion_tokens": 18,
+   "gen_tok_per_s": 67.1,
+   "prompt_tok_per_s": 980.6
+  },
+  "wall_s": 0.88,
+  "sources": [
+   "ระเบียบบริษัท.txt › บรรทัด 14",
+   "ระเบียบบริษัท.txt › บรรทัด 13",
+   "ระเบียบบริษัท.txt › บรรทัด 12",
+   "ระเบียบบริษัท.txt › บรรทัด 15"
+  ]
+ },
+ {
+  "q": "เข้างานกี่โมง",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "เข้างานเวลา 08:30 น. [1]",
+  "flags": [],
+  "stats": {
+   "seconds": 0.51,
+   "prompt_tokens": 718,
+   "completion_tokens": 17,
+   "gen_tok_per_s": 70.1,
+   "prompt_tok_per_s": 737.6
+  },
+  "wall_s": 0.52,
+  "sources": [
+   "ระเบียบบริษัท.txt › บรรทัด 4"
+  ]
+ },
+ {
+  "q": "ประชุมครั้งหน้าวันไหน",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "ประชุมครั้งถัดไปวันที่ 4 ธ.ค. 2569 [3][5]",
+  "flags": [],
+  "stats": {
+   "seconds": 1.23,
+   "prompt_tokens": 1290,
+   "completion_tokens": 31,
+   "gen_tok_per_s": 66.6,
+   "prompt_tok_per_s": 996.2
+  },
+  "wall_s": 1.24,
+  "sources": [
+   "บันทึกประชุม.txt › บรรทัด 1",
+   "บันทึกประชุม.txt › บรรทัด 2",
+   "บันทึกประชุม.txt › บรรทัด 7",
+   "บันทึกประชุม.txt › บรรทัด 4",
+   "บันทึกประชุม.txt › บรรทัด 6"
+  ]
+ },
+ {
+  "q": "ใครต้องติดต่อ Synnex เรื่องสต็อก",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "คุณเอ [1][5]",
+  "flags": [],
+  "stats": {
+   "seconds": 0.95,
+   "prompt_tokens": 1280,
+   "completion_tokens": 10,
+   "gen_tok_per_s": 66.3,
+   "prompt_tok_per_s": 955.2
+  },
+  "wall_s": 0.95,
+  "sources": [
+   "บันทึกประชุม.txt › บรรทัด 6",
+   "สินค้า.csv › แถว 2",
+   "สินค้า.csv › แถว 3",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 4",
+   "บันทึกประชุม.txt › บรรทัด 5"
+  ]
+ },
+ {
+  "q": "ใช้รถส่วนตัวไปหาลูกค้า เบิกได้กิโลเมตรละเท่าไหร่",
+  "type": "มีคำตอบ",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "ใช้รถส่วนตัวไปหาลูกค้า เบิกได้กิโลเมตรละ 6 บาท [1][2][3]",
+  "flags": [],
+  "stats": {
+   "seconds": 1.28,
+   "prompt_tokens": 1258,
+   "completion_tokens": 34,
+   "gen_tok_per_s": 65.7,
+   "prompt_tok_per_s": 1032.5
+  },
+  "wall_s": 1.28,
+  "sources": [
+   "ระเบียบบริษัท.txt › บรรทัด 13",
+   "ระเบียบบริษัท.txt › บรรทัด 14",
+   "ระเบียบบริษัท.txt › บรรทัด 12",
+   "ระเบียบบริษัท.txt › บรรทัด 15",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 2"
+  ]
+ },
+ {
+  "q": "คุณกมลวรรณซื้อ RAM ไปกี่ชิ้น",
+  "type": "ต้องค้นหลายขั้น",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "คุณกมลวรรณซื้อ RAM Kingston 32GB DDR5 ไป 5 ชิ้น ในวันที่ 2026-04-11 [2]",
+  "flags": [],
+  "stats": {
+   "seconds": 1.44,
+   "prompt_tokens": 1184,
+   "completion_tokens": 48,
+   "gen_tok_per_s": 67.3,
+   "prompt_tok_per_s": 944.9
+  },
+  "wall_s": 1.44,
+  "sources": [
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 7",
+   "ลูกค้า.xlsx › ชีท ประวัติซื้อ › แถว 5",
+   "ลูกค้า.xlsx › ชีท ประวัติซื้อ › แถว 8",
+   "ลูกค้า.xlsx › ชีท ประวัติซื้อ › แถว 4",
+   "ลูกค้า.xlsx › ชีท ประวัติซื้อ › แถว 7"
+  ]
+ },
+ {
+  "q": "เบอร์โทรคุณสมศักดิ์",
+  "type": "ต้องตอบไม่พบ",
+  "ok": true,
+  "verdict": "✅ ตอบไม่พบ ถูกต้อง",
+  "kind": "not_found",
+  "answer": "ไม่พบข้อมูลในไฟล์",
+  "flags": [],
+  "stats": {
+   "seconds": 0.87,
+   "prompt_tokens": 1189,
+   "completion_tokens": 11,
+   "gen_tok_per_s": 66.0,
+   "prompt_tok_per_s": 984.4
+  },
+  "wall_s": 0.87,
+  "sources": [
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 2",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 3",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 10",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 11",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 9"
+  ]
+ },
+ {
+  "q": "ลาคลอดได้กี่วัน",
+  "type": "ต้องตอบไม่พบ",
+  "ok": true,
+  "verdict": "✅ ตอบไม่พบ ถูกต้อง",
+  "kind": "not_found",
+  "answer": "ไม่พบข้อมูลในไฟล์",
+  "flags": [],
+  "stats": {},
+  "wall_s": 0.0,
+  "sources": []
+ },
+ {
+  "q": "ราคา RTX 5090 เท่าไหร่",
+  "type": "ต้องตอบไม่พบ",
+  "ok": true,
+  "verdict": "✅ ตอบไม่พบ ถูกต้อง",
+  "kind": "not_found",
+  "answer": "ไม่พบข้อมูลในไฟล์",
+  "flags": [],
+  "stats": {
+   "seconds": 0.69,
+   "prompt_tokens": 1032,
+   "completion_tokens": 11,
+   "gen_tok_per_s": 66.4,
+   "prompt_tok_per_s": 1084.4
+  },
+  "wall_s": 0.69,
+  "sources": [
+   "สินค้า.csv › แถว 2",
+   "สินค้า.csv › แถว 3",
+   "ลูกค้า.xlsx › ชีท ประวัติซื้อ › แถว 7",
+   "สินค้า.csv › แถว 6",
+   "สินค้า.csv › แถว 5"
+  ]
+ },
+ {
+  "q": "มีลูกค้าที่จังหวัดเชียงรายไหม ชื่ออะไร",
+  "type": "ต้องตอบไม่พบ",
+  "ok": true,
+  "verdict": "✅ ตอบไม่พบ ถูกต้อง",
+  "kind": "not_found",
+  "answer": "ไม่พบข้อมูลในไฟล์",
+  "flags": [],
+  "stats": {
+   "seconds": 0.81,
+   "prompt_tokens": 1198,
+   "completion_tokens": 17,
+   "gen_tok_per_s": 67.7,
+   "prompt_tok_per_s": 1025.9
+  },
+  "wall_s": 0.81,
+  "sources": [
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 2",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 10",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 11",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 9",
+   "ลูกค้า.xlsx › ชีท ลูกค้า › แถว 5"
+  ]
+ },
+ {
+  "q": "สินค้า P-9999 ราคาเท่าไหร่",
+  "type": "ต้องตอบไม่พบ",
+  "ok": true,
+  "verdict": "✅ ตอบไม่พบ ถูกต้อง",
+  "kind": "not_found",
+  "answer": "ไม่พบข้อมูลในไฟล์",
+  "flags": [],
+  "stats": {
+   "seconds": 0.67,
+   "prompt_tokens": 1002,
+   "completion_tokens": 11,
+   "gen_tok_per_s": 66.9,
+   "prompt_tok_per_s": 1048.7
+  },
+  "wall_s": 0.67,
+  "sources": [
+   "สินค้า.csv › แถว 6",
+   "สินค้า.csv › แถว 5",
+   "สินค้า.csv › แถว 4",
+   "สินค้า.csv › แถว 9",
+   "สินค้า.csv › แถว 7"
+  ]
+ },
+ {
+  "q": "ค่าเบี้ยเลี้ยงรายวันเบิกได้เท่าไหร่",
+  "type": "ต้องตอบไม่พบ",
+  "ok": true,
+  "verdict": "✅ ตอบไม่พบ ถูกต้อง",
+  "kind": "not_found",
+  "answer": "ไม่พบข้อมูลในไฟล์",
+  "flags": [],
+  "stats": {
+   "seconds": 0.83,
+   "prompt_tokens": 1124,
+   "completion_tokens": 11,
+   "gen_tok_per_s": 64.9,
+   "prompt_tok_per_s": 932.8
+  },
+  "wall_s": 0.83,
+  "sources": [
+   "ระเบียบบริษัท.txt › บรรทัด 14",
+   "ระเบียบบริษัท.txt › บรรทัด 13",
+   "ระเบียบบริษัท.txt › บรรทัด 12",
+   "ระเบียบบริษัท.txt › บรรทัด 15"
+  ]
+ }
+]
