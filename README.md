@@ -2,6 +2,7 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-folder--chat--github-blue?logo=github)](https://github.com/kalvinmoonlight-svg/folder-chat-github)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-yellow)](https://huggingface.co/noppanan12345/folder-chat-models)
+[![Download](https://img.shields.io/badge/%F0%9F%93%A5%20Download%20Now-v1.0.0-brightgreen)](https://github.com/kalvinmoonlight-svg/folder-chat-github/releases/tag/v1.0.0)
 
 ![UI Screenshot](dev/screens/ui-chat-2026-12-04.png)
 
