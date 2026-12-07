@@ -1,5 +1,8 @@
 # Folder Chat — ผู้ช่วยค้นหาข้อมูลในโฟลเดอร์
 
+[![GitHub](https://img.shields.io/badge/GitHub-folder--chat--github-blue?logo=github)](https://github.com/kalvinmoonlight-svg/folder-chat-github)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-yellow)](https://huggingface.co/noppanan12345/folder-chat-models)
+
 ถามข้อมูลจากไฟล์ Excel / CSV / TXT ของคุณเป็นภาษาไทย ทำงานในเครื่องทั้งหมด ไฟล์และคำถามไม่ถูกส่งออกอินเทอร์เน็ต
 
 ## ความต้องการของเครื่อง
