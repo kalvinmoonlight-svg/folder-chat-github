@@ -8,10 +8,19 @@
 
 ถามข้อมูลจากไฟล์ Excel / CSV / TXT ของคุณเป็นภาษาไทย ทำงานในเครื่องทั้งหมด ไฟล์และคำถามไม่ถูกส่งออกอินเทอร์เน็ต
 
-## ความต้องการของเครื่อง
+## 📋 ความต้องการของเครื่อง
 - Windows 10/11 64-bit, RAM 16GB ขึ้นไป
 - การ์ดจอ VRAM 8GB ขึ้นไป (NVIDIA / AMD / Intel Arc)
 - พื้นที่ว่าง ~5GB + อินเทอร์เน็ตตอนติดตั้งครั้งแรก
+
+### 🔤 OCR สำหรับ PDF ภาพสแกน (ไม่บังคับ)
+ถ้าต้องการอ่าน PDF ภาพสแกน ต้องติดตั้ง Tesseract OCR เพิ่มเติม:
+1. ดาวน์โหลดและติดตั้ง Tesseract: https://github.com/UB-Mannheim/tesseract/wiki
+2. ดาวน์โหลดไฟล์ภาษาไทย: https://github.com/tesseract-ocr/tesseract/raw/main/tessdata/tha.traineddata
+3. วางไฟล์ `tha.traineddata` ไปที่: `C:\Program Files\Tesseract-OCR\tessdata\`
+4. Restart เครื่อง
+
+**หมายเหตุ:** ถ้าไม่ติดตั้ง OCR → PDF ภาพสแกนจะยังอ่านไม่ได้ (แต่ PDF ที่มีข้อความยังใช้ได้ปกติ)
 
 ## 🚀 วิธีใช้งาน (3 ขั้นตอนง่าย ๆ)
 

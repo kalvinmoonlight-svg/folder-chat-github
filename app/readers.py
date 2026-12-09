@@ -13,6 +13,16 @@ UNSUPPORTED = {
 }
 ENCODINGS = ["utf-8-sig", "cp874"]  # cp874 = CSV/TXT ที่ Excel/Notepad ไทยบันทึก
 
+# OCR (for scanned PDFs)
+_OCR_AVAILABLE = False
+try:
+    import pytesseract
+    from pdf2image import convert_from_path
+    from PIL import Image
+    _OCR_AVAILABLE = True
+except ImportError:
+    pass
+
 
 @dataclass
 class Chunk:
@@ -213,7 +223,37 @@ def read_pdf(full, rel, limit=None):
     finally:
         pdf.close()
     if total_chars == 0:
+        # Scanned PDF — ลอง OCR ถ้ามี
+        if _OCR_AVAILABLE:
+            return _ocr_pdf(full, rel, limit)
         raise ScannedPDF()
+    return out
+
+
+def _ocr_pdf(full, rel, limit=None):
+    """OCR PDF ภาพสแกน: แปลงเป็นภาพ → Tesseract OCR (ไทย + อังกฤษ)"""
+    if not _OCR_AVAILABLE:
+        raise ScannedPDF()
+    
+    out = []
+    try:
+        # แปลง PDF → ภาพ (300 DPI)
+        images = convert_from_path(full, dpi=300)
+        for i, img in enumerate(images):
+            if limit is not None and len(out) >= limit:
+                break
+            # OCR ด้วย Tesseract (tha+eng)
+            text = pytesseract.image_to_string(img, lang="tha+eng")
+            # ตัดเป็น chunks ตามบรรทัด
+            lines = [" ".join(l.split()) for l in text.replace("\r", "\n").split("\n")]
+            lines = [l for l in lines if l]
+            title = lines[0] if lines else ""
+            for l in lines:
+                for part in _split_long(l):
+                    out.append(Chunk(rel, "", i + 1, "page", f"หน้า {i + 1} (OCR)" + (f" / {title}" if title != l else ""), part))
+    except Exception as e:
+        # ถ้า OCR ล้ม → throws ScannedPDF
+        raise ScannedPDF(f"OCR failed: {e}") from e
     return out
 
 
