@@ -1,15 +1,35 @@
-"""Index + ค้นหา (M1: keyword/BM25 ภาษาไทย บน SQLite FTS5)"""
-import os, re, sqlite3, string
+"""Index + ค้นหา (M1: keyword/BM25 ภาษาไทย บน SQLite FTS5 + M2: vector embeddings)"""
+import os, re, sqlite3, string, json
 from pythainlp.tokenize import word_tokenize
 from pythainlp.util import normalize
 from pythainlp.corpus import thai_stopwords
 from readers import SUPPORTED, UNSUPPORTED, read_file
 from dates import find_dates
 
-SCHEMA_VERSION = 5  # v2: spans  v3: files.note  v4: ตัด ฯ  v5: รองรับ .docx/.pdf (อ่านไฟล์ที่เคยข้ามใหม่)
+SCHEMA_VERSION = 6  # v2: spans  v3: files.note  v4: ตัด ฯ  v5: รองรับ .docx/.pdf  v6: embeddings table
 MAX_FILES = 5000         # เพดานจำนวนไฟล์
 MAX_ROWS = 500_000       # เพดานจำนวนแถวรวมทุกไฟล์
 MAX_TEXT_MB = 50         # ไฟล์ข้อความใหญ่กว่านี้ข้าม (มักเป็นไฟล์ log)
+
+# M2: Vector embeddings (lazy load — โหลดเมื่อใช้ครั้งแรก)
+_EMBED_MODEL = None
+def _get_embed_model():
+    global _EMBED_MODEL
+    if _EMBED_MODEL is None:
+        try:
+            from sentence_transformers import SentenceTransformer
+            _EMBED_MODEL = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
+        except Exception as e:
+            print(f"[WARN] sentence-transformers not available: {e}")
+            return None
+    return _EMBED_MODEL
+
+def _encode(text: str):
+    """Encode text to vector (returns None if model not available)"""
+    model = _get_embed_model()
+    if model is None:
+        return None
+    return model.encode(text, normalize_embeddings=True).tolist()
 
 
 def friendly_error(e):
@@ -64,6 +84,7 @@ class Engine:
         CREATE TABLE IF NOT EXISTS spans(chunk_id INTEGER, d1 TEXT, d2 TEXT);
         CREATE INDEX IF NOT EXISTS spans_d ON spans(d1, d2);
         CREATE VIRTUAL TABLE IF NOT EXISTS fts USING fts5(tok, tokenize='unicode61 remove_diacritics 0');
+        CREATE TABLE IF NOT EXISTS embeddings(chunk_id INTEGER PRIMARY KEY, vec TEXT);
         """)
 
     # ---------- indexing ----------
@@ -86,6 +107,7 @@ class Engine:
         ids = [r[0] for r in self.db.execute("SELECT id FROM chunks WHERE path=?", (rel,))]
         self.db.executemany("DELETE FROM fts WHERE rowid=?", [(i,) for i in ids])
         self.db.executemany("DELETE FROM spans WHERE chunk_id=?", [(i,) for i in ids])
+        self.db.executemany("DELETE FROM embeddings WHERE chunk_id=?", [(i,) for i in ids])
         self.db.execute("DELETE FROM chunks WHERE path=?", (rel,))
         self.db.execute("DELETE FROM files WHERE path=?", (rel,))
 
@@ -144,6 +166,10 @@ class Engine:
                 if ds:  # เก็บช่วงวันที่ของแถว (วันแรก-วันสุดท้าย) ไว้ค้นแบบ "วันที่ X มีอะไรบ้าง"
                     self.db.execute("INSERT INTO spans VALUES(?,?,?)",
                                     (cur.lastrowid, min(ds).isoformat(), max(ds).isoformat()))
+                # M2: สร้าง embedding (ถ้ามี sentence-transformers)
+                vec = _encode(f"{c.sheet} {c.context} {c.text}")
+                if vec is not None:
+                    self.db.execute("INSERT INTO embeddings VALUES(?,?)", (cur.lastrowid, json.dumps(vec)))
             rows += len(chunks)
             self._save_file(rel, mtime, size, len(chunks), err, note)
             stats["new_or_changed"] += 1
@@ -158,21 +184,51 @@ class Engine:
 
     # ---------- search ----------
     def search(self, query, k=5):
+        """Hybrid search: keyword (BM25) + semantic (vector cosine similarity)"""
         q = [t for t in tokenize(query) if t not in STOP] or tokenize(query)
         q = list(dict.fromkeys(q))
         if not q:
             return []
+
+        # M1: BM25 keyword search
         match = " OR ".join('"' + t.replace('"', '""') + '"' for t in q)
         rows = self.db.execute(
             "SELECT rowid, bm25(fts), tok FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT 100", (match,)
         ).fetchall()
-        scored = []
+        keyword_scores = {}
         for rid, bm, tok in rows:
             have = set(tok.split())
-            cover = sum(1 for t in q if t in have) / len(q)   # สัดส่วนคำในคำถามที่เจอในชิ้นนี้
-            scored.append((-bm * (0.2 + cover ** 2), rid, cover))
-        scored.sort(reverse=True)
-        return [self._chunk(rid, round(score, 3), round(cover, 2)) for score, rid, cover in scored[:k]]
+            cover = sum(1 for t in q if t in have) / len(q)
+            keyword_scores[rid] = -bm * (0.2 + cover ** 2)
+
+        # M2: Semantic search (vector cosine similarity)
+        semantic_scores = {}
+        q_vec = _encode(query)
+        if q_vec is not None:
+            import numpy as np
+            q_arr = np.array(q_vec)
+            # โหลด embeddings ทั้งหมด (batch)
+            emb_rows = self.db.execute("SELECT chunk_id, vec FROM embeddings LIMIT 10000").fetchall()
+            for cid, vec_json in emb_rows:
+                try:
+                    v = np.array(json.loads(vec_json))
+                    sim = float(np.dot(q_arr, v) / (np.linalg.norm(q_arr) * np.linalg.norm(v) + 1e-8))
+                    semantic_scores[cid] = sim
+                except Exception:
+                    pass
+
+        # Hybrid scoring: รวม BM25 + cosine similarity
+        all_ids = set(keyword_scores) | set(semantic_scores)
+        final_scores = []
+        for rid in all_ids:
+            kw = keyword_scores.get(rid, 0.0)
+            sem = semantic_scores.get(rid, 0.0)
+            # weighted sum: 60% keyword + 40% semantic (ปรับได้ตามต้องการ)
+            final = 0.6 * kw + 0.4 * sem
+            final_scores.append((final, rid))
+
+        final_scores.sort(reverse=True)
+        return [self._chunk(rid, round(score, 3), 0.0) for score, rid in final_scores[:k]]
 
     def match_stats(self, query, cap=5000):
         """นับว่าในไฟล์มีกี่แถวที่ตรงกับคำถาม "พอๆ กับแถวที่ดีที่สุด" → ใช้เตือนเมื่อแสดงไม่ครบ"""
