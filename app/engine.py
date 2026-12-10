@@ -225,6 +225,19 @@ class Engine:
                     if word in basename:
                         filename_priorities[word] = 1.5  # bonus น้อยลงเพราะไม่แน่ใจ
         
+        # NEW: ถ้า query มีคำว่า "ราคา" → prioritize chunk ที่มีข้อมูลราคา (Dealer Ex.Vat, SRP)
+        query_lower = query.lower()
+        prioritize_price = any(w in query_lower for w in ['ราคา', 'price', 'srp', 'vat'])
+        
+        if prioritize_price:
+            # ลองดึง chunk ที่มีข้อมูลราคาโดยตรง (จาก DB)
+            price_chunks = self.db.execute(
+                "SELECT id FROM chunks WHERE (text LIKE '%Dealer Ex.Vat%' OR text LIKE '%SRP%' OR text LIKE '%Vat%') LIMIT 50"
+            ).fetchall()
+            if price_chunks:
+                # ใช้ rowid เหล่านี้เป็น base แทน FTS match
+                like_rows = price_chunks
+        
         # Fallback: ถ้า query มีรูปแบบรหัส (เช่น CSMAT-01.3) → ลอง LIKE query ด้วย raw text ก่อน
         # เพราะ tokenizer อาจตัดรหัสพวกนี้ออกแล้วไม่ match กับ FTS5 index
         raw_query = query.strip()
@@ -234,6 +247,25 @@ class Engine:
         
         fts_rows = []
         like_rows = []
+        
+        # NEW: ถ้า query มีคำว่า "ราคา" → ดึง chunk ที่มีข้อมูลราคาโดยตรง (ก่อน FTS)
+        query_lower = query.lower()
+        prioritize_price = any(w in query_lower for w in ['ราคา', 'price', 'srp', 'vat'])
+        
+        if prioritize_price:
+            # ดึง chunk ที่มีข้อมูลราคา (Dealer Ex.Vat, SRP, Vat) จาก DB
+            price_rows = self.db.execute(
+                "SELECT id FROM chunks WHERE (text LIKE '%Dealer Ex.Vat%' OR text LIKE '%SRP%' OR text LIKE '%Vat%') LIMIT 50"
+            ).fetchall()
+            if price_rows:
+                like_rows = [(r[0],) for r in price_rows]  # ใช้เป็น base
+        
+        # Fallback: ถ้า query มีรูปแบบรหัส (เช่น CSMAT-01.3) → ลอง LIKE query ด้วย raw text ก่อน
+        # เพราะ tokenizer อาจตัดรหัสพวกนี้ออกแล้วไม่ match กับ FTS5 index
+        raw_query = query.strip()
+        # ดึงรหัสที่มี - หรือ . ออกมา (เช่น CSMAT-01.3, RP-2611-001)
+        code_pattern = r'[a-zA-Z0-9]+(?:[-\.][a-zA-Z0-9]+)+'
+        codes = re.findall(code_pattern, raw_query)
         
         if codes:
             # มีรหัสใน query → ลอง LIKE แต่ละรหัส (exact match ก่อน)
