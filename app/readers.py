@@ -1,5 +1,5 @@
 """อ่านไฟล์ Excel / CSV / TXT แล้วแตกเป็นชิ้น (chunk) พร้อมที่มา"""
-import csv, datetime, io, os
+import csv, datetime, io, os, sys
 from dataclasses import dataclass
 
 SUPPORTED = {".xlsx", ".xlsm", ".csv", ".txt", ".md", ".docx", ".pdf"}
@@ -13,13 +13,22 @@ UNSUPPORTED = {
 }
 ENCODINGS = ["utf-8-sig", "cp874"]  # cp874 = CSV/TXT ที่ Excel/Notepad ไทยบันทึก
 
-# OCR (for scanned PDFs)
+# OCR (for scanned PDFs) - ใช้ OpenThai 2.1 (แม่นยำกว่า Tesseract 5-10%)
 _OCR_AVAILABLE = False
+_ocr_engine = None
 try:
-    import pytesseract
-    from pdf2image import convert_from_path
+    import pypdfium2 as pdfium
     from PIL import Image
-    _OCR_AVAILABLE = True
+    import numpy as np
+    
+    # โหลด OpenThai engine
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    _openthai_dir = os.path.join(_root, "runtime", "openthai")
+    if os.path.exists(_openthai_dir):
+        sys.path.insert(0, _openthai_dir)
+        from runtime.line_engine import LineOCR
+        _ocr_engine = LineOCR(_openthai_dir, threads=4)
+        _OCR_AVAILABLE = True
 except ImportError:
     pass
 
@@ -231,19 +240,26 @@ def read_pdf(full, rel, limit=None):
 
 
 def _ocr_pdf(full, rel, limit=None):
-    """OCR PDF ภาพสแกน: แปลงเป็นภาพ → Tesseract OCR (ไทย + อังกฤษ)"""
-    if not _OCR_AVAILABLE:
+    """OCR PDF ภาพสแกน: แปลงเป็นภาพ → OpenThai 2.1 (ไทยแม่น 88%+)"""
+    if not _OCR_AVAILABLE or _ocr_engine is None:
         raise ScannedPDF()
     
     out = []
     try:
-        # แปลง PDF → ภาพ (300 DPI)
-        images = convert_from_path(full, dpi=300)
-        for i, img in enumerate(images):
+        # แปลง PDF → ภาพ (2x zoom สำหรับ OCR ที่แม่น)
+        pdf = pdfium.PdfDocument(full)
+        for i in range(len(pdf)):
             if limit is not None and len(out) >= limit:
                 break
-            # OCR ด้วย Tesseract (tha+eng)
-            text = pytesseract.image_to_string(img, lang="tha+eng")
+            
+            page = pdf[i]
+            bitmap = page.render(scale=2.0)  # 2x zoom = ~192 DPI
+            img = bitmap.to_pil()
+            
+            # OCR ด้วย OpenThai 2.1
+            result = _ocr_engine.read(img)
+            text = result.get("text", "")
+            
             # ตัดเป็น chunks ตามบรรทัด
             lines = [" ".join(l.split()) for l in text.replace("\r", "\n").split("\n")]
             lines = [l for l in lines if l]
