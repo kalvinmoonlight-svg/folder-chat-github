@@ -64,8 +64,8 @@ def tokenize(text: str):
     toks = [w for w in toks if w and not all(ch in PUNCT for ch in w)]
     # เบอร์โทร / ตัวเลขยาวที่มีขีดหรือเว้นวรรค → เพิ่มแบบตัวเลขล้วน
     toks += [re.sub(r"\D", "", m) for m in re.findall(r"\d[\d\- ]{5,}\d", t)]
-    # รหัสแบบ RP-2611-001, P-1001 → เพิ่มแบบไม่มีขีด
-    toks += [m.replace("-", "") for m in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)+", t)]
+    # รหัสแบบ RP-2611-001, P-1001, CSMAT-01.3 → เพิ่มแบบไม่มีขีด/จุด
+    toks += [m.replace("-", "").replace(".", "") for m in re.findall(r"[a-z0-9]+(?:[-.][a-z0-9]+)+", t)]
     return toks
 
 
@@ -184,7 +184,7 @@ class Engine:
 
     # ---------- search ----------
     def search(self, query, k=5):
-        """Hybrid search: keyword (BM25) + semantic (vector cosine similarity)"""
+        """Hybrid search: keyword (BM25) + semantic (vector cosine similarity) + fallback LIKE"""
         q = [t for t in tokenize(query) if t not in STOP] or tokenize(query)
         q = list(dict.fromkeys(q))
         if not q:
@@ -195,6 +195,33 @@ class Engine:
         rows = self.db.execute(
             "SELECT rowid, bm25(fts), tok FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT 100", (match,)
         ).fetchall()
+        
+        # Fallback: ถ้า query มีรูปแบบรหัส (เช่น CSMAT-01.3) → ลอง LIKE query ด้วย raw text ก่อน
+        # เพราะ tokenizer อาจตัดรหัสพวกนี้ออกแล้วไม่ match กับ FTS5 index
+        raw_query = query.strip()
+        # ดึงรหัสที่มี - หรือ . ออกมา (เช่น CSMAT-01.3, RP-2611-001)
+        code_pattern = r'[a-zA-Z0-9]+(?:[-\.][a-zA-Z0-9]+)+'
+        codes = re.findall(code_pattern, raw_query)
+        
+        fts_rows = []
+        like_rows = []
+        
+        if codes:
+            # มีรหัสใน query → ลอง LIKE แต่ละรหัส (exact match ก่อน)
+            for code in codes:
+                like_rows = self.db.execute(
+                    "SELECT rowid FROM chunks WHERE text LIKE ? LIMIT 100",
+                    (f"%{code}%",)
+                ).fetchall()
+                if like_rows:
+                    # ใช้ LIKE results แทน FTS5 (เพราะรหัสตรงกว่า)
+                    rows = [(r[0], 0.0, code) for r in like_rows]
+                    break
+            else:
+                # ไม่เจอรหัสอะไรเลยจาก LIKE → กลับไปใช้ FTS5
+                fts_rows = rows
+        else:
+            fts_rows = rows
         keyword_scores = {}
         for rid, bm, tok in rows:
             have = set(tok.split())
@@ -223,12 +250,33 @@ class Engine:
         for rid in all_ids:
             kw = keyword_scores.get(rid, 0.0)
             sem = semantic_scores.get(rid, 0.0)
-            # weighted sum: 60% keyword + 40% semantic (ปรับได้ตามต้องการ)
+            # weighted sum: 60% keyword + 40% semantic
             final = 0.6 * kw + 0.4 * sem
             final_scores.append((final, rid))
 
         final_scores.sort(reverse=True)
-        return [self._chunk(rid, round(score, 3), 0.0) for score, rid in final_scores[:k]]
+    
+        # Diversity penalty: ไม่ให้ไฟล์เดียวกันครองทุก slot
+        from collections import Counter
+        path_counts = Counter()
+        diverse_scores = []
+        for score, rid in final_scores:
+            # ดึง path ของ chunk นี้
+            path = self.db.execute("SELECT path FROM chunks WHERE id=?", (rid,)).fetchone()
+            if path:
+                path = path[0]
+            else:
+                path = "unknown"
+        
+            # ถ้าไฟล์นี้มีเกิน 2 slots แล้ว → ลดคะแนนลง 50%
+            if path_counts[path] >= 2:
+                score *= 0.5
+        
+            path_counts[path] += 1
+            diverse_scores.append((score, rid))
+    
+        diverse_scores.sort(reverse=True)
+        return [self._chunk(rid, round(score, 3), 0.0) for score, rid in diverse_scores[:k]]
 
     def match_stats(self, query, cap=5000):
         """นับว่าในไฟล์มีกี่แถวที่ตรงกับคำถาม "พอๆ กับแถวที่ดีที่สุด" → ใช้เตือนเมื่อแสดงไม่ครบ"""
