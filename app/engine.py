@@ -197,15 +197,33 @@ class Engine:
         ).fetchall()
         
         # NEW: Extract filenames from query and prioritize them
-        # ถ้ามีชื่อไฟล์ใน query (เช่น "comset", "การเงิน") → ให้ prioritize ไฟล์那些ไฟล์
+        # ถ้ามีชื่อไฟล์ใน query (เช่น "comset", "การเงิน") → ให้ prioritize ไฟล์นั้น
         query_lower = query.lower()
-        filename_priorities = {}  # path -> bonus score
+        filename_priorities = {}  # bonus score ต่อคำที่เจอ
         
-        # หาชื่อไฟล์ที่อาจอยู่ใน query (เช่น comset test.xlsx, การเงิน-2026-12-07.xlsx)
-        possible_files = re.findall(r'[a-zA-Z0-9-]+\.(xlsx|xls|csv|txt|docx|pdf)', query_lower)
-        if possible_files:
-            for f in possible_files:
-                filename_priorities[f] = 2.0  # bonus สูงสำหรับไฟล์ที่ระบุชื่อตรงๆ
+        # จับทั้งชื่อไฟล์เต็ม (comset test.xlsx) และคำก่อนหน้านามสกุล (comset test)
+        possible_files = re.findall(r'([a-zA-Z0-9-]+(?: [a-zA-Z0-9-]+)*\.(?:xlsx|xls|csv|txt|docx|pdf))', query_lower)
+        for f in possible_files:
+            stem = f.rsplit('.', 1)[0]  # ตัดนามสกุลออก เช่น "comset test"
+            filename_priorities[stem] = 2.0  # bonus สูงสำหรับไฟล์ที่ระบุชื่อตรงๆ
+        
+        # Fallback: ถ้าไม่มีนามสกุลให้จับ แต่มีคำที่อาจเป็นชื่อไฟล์ (เช่น "comset" เฉยๆ)
+        # ให้ scan หาไฟล์ที่มี stem ตรงกับคำใดคำหนึ่งใน query
+        if not filename_priorities:
+            # แยกคำจาก query แล้วเช็คว่ามีไฟล์ไหนที่ชื่อตรงกัน
+            query_words = re.findall(r'[a-zA-Z0-9-]+', query_lower)
+            all_paths = set()
+            for (path,) in self.db.execute("SELECT DISTINCT path FROM chunks"):
+                all_paths.add(path)
+            
+            for word in query_words:
+                if len(word) < 3:  # ข้ามคำสั้นๆ เช่น "ใน", "มี"
+                    continue
+                # เช็คว่ามีไฟล์ไหนที่ชื่อมีคำนี้
+                for path in all_paths:
+                    basename = os.path.basename(path).lower()
+                    if word in basename:
+                        filename_priorities[word] = 1.5  # bonus น้อยลงเพราะไม่แน่ใจ
         
         # Fallback: ถ้า query มีรูปแบบรหัส (เช่น CSMAT-01.3) → ลอง LIKE query ด้วย raw text ก่อน
         # เพราะ tokenizer อาจตัดรหัสพวกนี้ออกแล้วไม่ match กับ FTS5 index
@@ -291,12 +309,14 @@ class Engine:
             bonus = 0.0
             for fname in filename_priorities:
                 if fname.lower() in path.lower():
-                    bonus += filename_priorities[fname] * score  # multiplicative bonus
+                    bonus += filename_priorities[fname]
             
             adjusted_score = score + bonus
             
             # ถ้าไฟล์นี้มีเกิน 2 slots แล้ว → ลดคะแนนลง 50%
-            if path_counts[path] >= 2:
+            # (ไม่ลงโทษไฟล์ที่ผู้ใช้ระบุชื่อใน query)
+            is_named = any(fname.lower() in path.lower() for fname in filename_priorities)
+            if path_counts[path] >= 2 and not is_named:
                 adjusted_score *= 0.5
             
             path_counts[path] += 1
