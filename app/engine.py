@@ -214,8 +214,19 @@ class Engine:
                     (f"%{code}%",)
                 ).fetchall()
                 if like_rows:
-                    # ใช้ LIKE results แทน FTS5 (เพราะรหัสตรงกว่า)
-                    rows = [(r[0], 0.0, code) for r in like_rows]
+                    # ใช้ LIKE results + เสริมด้วย FTS5 (เพื่อได้ context มากขึ้น)
+                    like_ids = {r[0] for r in like_rows}
+                    fts_match = " OR ".join('"' + t.replace('"', '""') + '"' for t in q)
+                    fts_extra = self.db.execute(
+                        "SELECT rowid FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT ?",
+                        (fts_match, 50)
+                    ).fetchall()
+                    for (rid,) in fts_extra:
+                        if rid not in like_ids:
+                            like_rows.append((rid,))
+                            like_ids.add(rid)
+                    # ใช้ combined results
+                    rows = [(r[0], 0.0, code) for r in like_rows[:k]]
                     break
             else:
                 # ไม่เจอรหัสอะไรเลยจาก LIKE → กลับไปใช้ FTS5
