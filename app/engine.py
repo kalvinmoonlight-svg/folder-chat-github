@@ -184,7 +184,7 @@ class Engine:
 
     # ---------- search ----------
     def search(self, query, k=5):
-        """Hybrid search: keyword (BM25) + semantic (vector cosine similarity) + fallback LIKE"""
+        """Hybrid search: keyword (BM25) + semantic (vector cosine similarity) + fallback LIKE + filename priority"""
         q = [t for t in tokenize(query) if t not in STOP] or tokenize(query)
         q = list(dict.fromkeys(q))
         if not q:
@@ -195,6 +195,17 @@ class Engine:
         rows = self.db.execute(
             "SELECT rowid, bm25(fts), tok FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT 100", (match,)
         ).fetchall()
+        
+        # NEW: Extract filenames from query and prioritize them
+        # ถ้ามีชื่อไฟล์ใน query (เช่น "comset", "การเงิน") → ให้ prioritize ไฟล์那些ไฟล์
+        query_lower = query.lower()
+        filename_priorities = {}  # path -> bonus score
+        
+        # หาชื่อไฟล์ที่อาจอยู่ใน query (เช่น comset test.xlsx, การเงิน-2026-12-07.xlsx)
+        possible_files = re.findall(r'[a-zA-Z0-9-]+\.(xlsx|xls|csv|txt|docx|pdf)', query_lower)
+        if possible_files:
+            for f in possible_files:
+                filename_priorities[f] = 2.0  # bonus สูงสำหรับไฟล์ที่ระบุชื่อตรงๆ
         
         # Fallback: ถ้า query มีรูปแบบรหัส (เช่น CSMAT-01.3) → ลอง LIKE query ด้วย raw text ก่อน
         # เพราะ tokenizer อาจตัดรหัสพวกนี้ออกแล้วไม่ match กับ FTS5 index
@@ -267,24 +278,29 @@ class Engine:
 
         final_scores.sort(reverse=True)
     
-        # Diversity penalty: ไม่ให้ไฟล์เดียวกันครองทุก slot
+        # Diversity penalty: ไม่ให้ไฟล์เดียวกันครองทุก slot + filename priority bonus
         from collections import Counter
         path_counts = Counter()
         diverse_scores = []
         for score, rid in final_scores:
             # ดึง path ของ chunk นี้
-            path = self.db.execute("SELECT path FROM chunks WHERE id=?", (rid,)).fetchone()
-            if path:
-                path = path[0]
-            else:
-                path = "unknown"
-        
+            path_row = self.db.execute("SELECT path FROM chunks WHERE id=?", (rid,)).fetchone()
+            path = path_row[0] if path_row else "unknown"
+            
+            # NEW: ถ้า filename ตรงกับ query → เพิ่ม bonus score
+            bonus = 0.0
+            for fname in filename_priorities:
+                if fname.lower() in path.lower():
+                    bonus += filename_priorities[fname] * score  # multiplicative bonus
+            
+            adjusted_score = score + bonus
+            
             # ถ้าไฟล์นี้มีเกิน 2 slots แล้ว → ลดคะแนนลง 50%
             if path_counts[path] >= 2:
-                score *= 0.5
-        
+                adjusted_score *= 0.5
+            
             path_counts[path] += 1
-            diverse_scores.append((score, rid))
+            diverse_scores.append((adjusted_score, rid))
     
         diverse_scores.sort(reverse=True)
         return [self._chunk(rid, round(score, 3), 0.0) for score, rid in diverse_scores[:k]]
