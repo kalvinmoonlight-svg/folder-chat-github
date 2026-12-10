@@ -94,12 +94,17 @@ def table_chunks(rows, path, sheet, row_offset=1, limit=None):
             continue
         if limit is not None and len(out) >= limit:
             break
-        parts = []
+        parts, pairs = [], []
         for j, v in enumerate(vals):
             s = fmt(v)
             if s:
                 name = header[j] if j < len(header) else f"คอลัมน์{j+1}"
+                pairs.append((name, s))
                 parts.append(f"{name}: {s}")
+        # ตัดแถวหัวตารางซ้ำ (ทุกช่องค่า == ชื่อคอลัมน์) ทิ้ง — ไฟล์ Some Excel ซ้ำหัวตารางกลางไฟล์
+        # ทำให้ AI เห็นเป็น "ข้อมูลสินค้า" ผิดๆ (เช่น Category: Category | Warranty: Warranty)
+        if parts and all(name == val for name, val in pairs):
+            continue
         if parts:
             out.append(Chunk(path, sheet, i + row_offset, "row", context, " | ".join(parts)))
     return out

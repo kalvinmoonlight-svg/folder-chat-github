@@ -192,9 +192,27 @@ class Engine:
 
         # M1: BM25 keyword search
         match = " OR ".join('"' + t.replace('"', '""') + '"' for t in q)
-        rows = self.db.execute(
-            "SELECT rowid, bm25(fts), tok FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT 100", (match,)
-        ).fetchall()
+        
+        # NEW: ถ้า query มีคำว่า "ราคา" → ดึง chunk ที่มีข้อมูลราคาโดยตรง (ก่อน FTS)
+        query_lower = query.lower()
+        prioritize_price = any(w in query_lower for w in ['ราคา', 'price', 'srp', 'vat'])
+        
+        if prioritize_price:
+            # ดึง chunk ที่มีข้อมูลราคา (Dealer Ex.Vat, SRP, Vat) จาก DB
+            price_rows = self.db.execute(
+                "SELECT id FROM chunks WHERE (text LIKE '%Dealer Ex.Vat%' OR text LIKE '%SRP%' OR text LIKE '%Vat%') LIMIT 50"
+            ).fetchall()
+            if price_rows:
+                # ใช้ price_rows เป็น rows เลย (ไม่ใช้ FTS)
+                rows = [(r[0], 0.0, "") for r in price_rows[:k]]
+            else:
+                rows = self.db.execute(
+                    "SELECT rowid, bm25(fts), tok FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT 100", (match,)
+                ).fetchall()
+        else:
+            rows = self.db.execute(
+                "SELECT rowid, bm25(fts), tok FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT 100", (match,)
+            ).fetchall()
         
         # NEW: Extract filenames from query and prioritize them
         # ถ้ามีชื่อไฟล์ใน query (เช่น "comset", "การเงิน") → ให้ prioritize ไฟล์นั้น
@@ -270,13 +288,18 @@ class Engine:
         if codes:
             # มีรหัสใน query → ลอง LIKE แต่ละรหัส (exact match ก่อน)
             for code in codes:
-                like_rows = self.db.execute(
+                code_rows = self.db.execute(
                     "SELECT rowid FROM chunks WHERE text LIKE ? LIMIT 100",
                     (f"%{code}%",)
                 ).fetchall()
-                if like_rows:
-                    # ใช้ LIKE results + เสริมด้วย FTS5 (เพื่อได้ context มากขึ้น)
+                if code_rows:
+                    # merge code_rows เข้ากับ like_rows เดิม (ถ้ามี) แทนที่จะ override
                     like_ids = {r[0] for r in like_rows}
+                    for (rid,) in code_rows:
+                        if rid not in like_ids:
+                            like_rows.append((rid,))
+                            like_ids.add(rid)
+                    # เสริมด้วย FTS5 (เพื่อได้ context มากขึ้น)
                     fts_match = " OR ".join('"' + t.replace('"', '""') + '"' for t in q)
                     fts_extra = self.db.execute(
                         "SELECT rowid FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT ?",
@@ -293,7 +316,10 @@ class Engine:
                 # ไม่เจอรหัสอะไรเลยจาก LIKE → กลับไปใช้ FTS5
                 fts_rows = rows
         else:
-            fts_rows = rows
+            # ไม่มี codes ใน query → ถ้ามี like_rows (จาก prioritize_price) ให้ใช้เลย
+            # ถ้าไม่มี → ใช้ FTS5 แทน
+            if not like_rows:
+                fts_rows = rows
         keyword_scores = {}
         for rid, bm, tok in rows:
             have = set(tok.split())
