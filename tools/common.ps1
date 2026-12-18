@@ -52,7 +52,7 @@ function Start-Llama($server, $gguf, [int]$port, $logFile) {
   # -WorkingDirectory + bare file name: the model path never contains Thai/space characters
   # -NoNewWindow: llama-server shares this console, so closing the window also stops it
   $argList = @('-m', $gguf.Name, '--host', '127.0.0.1', '--port', "$port", '-ngl', '99', '-c', '8192')
-  return Start-Process -FilePath $server -ArgumentList $argList -WorkingDirectory $Models `
+  return Start-Process -FilePath $server -ArgumentList $argList -WorkingDirectory $gguf.DirectoryName `
     -RedirectStandardError $logFile -RedirectStandardOutput "$logFile.out" -PassThru -NoNewWindow
 }
 function Wait-Llama($p, [int]$port, [int]$timeout = 240) {

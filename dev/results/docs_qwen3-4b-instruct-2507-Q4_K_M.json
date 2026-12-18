@@ -1,0 +1,172 @@
+[
+ {
+  "q": "ลงวินโดวส์ใหม่ราคาเท่าไหร่",
+  "type": "Word ตาราง",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "500 [1]",
+  "note": null,
+  "flags": [],
+  "stats": {
+   "seconds": 0.4,
+   "prompt_tokens": 938,
+   "completion_tokens": 7,
+   "gen_tok_per_s": 66.8,
+   "prompt_tok_per_s": 650.2
+  },
+  "wall_s": 0.45,
+  "sources": [
+   "นโยบายรับประกัน.docx › ตาราง 1 › แถว 2",
+   "คู่มือบริการ.pdf › หน้า 1"
+  ]
+ },
+ {
+  "q": "พาวเวอร์ซัพพลายรับประกันกี่ปี",
+  "type": "Word ย่อหน้า",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "5 ปี [1][2][3][5]",
+  "note": null,
+  "flags": [],
+  "stats": {
+   "seconds": 1.02,
+   "prompt_tokens": 1487,
+   "completion_tokens": 14,
+   "gen_tok_per_s": 65.2,
+   "prompt_tok_per_s": 913.8
+  },
+  "wall_s": 1.08,
+  "sources": [
+   "นโยบายรับประกัน.docx › ย่อหน้า 4",
+   "คู่มือบริการ.pdf › หน้า 1",
+   "นโยบายรับประกัน.docx › ย่อหน้า 5",
+   "คู่มือบริการ.pdf › หน้า 1",
+   "นโยบายรับประกัน.docx › ย่อหน้า 3"
+  ]
+ },
+ {
+  "q": "เคลมใช้เวลากี่วัน",
+  "type": "Word ย่อหน้า",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "ระยะเวลาเคลมโดยประมาณ 7 ถึง 14 วันทำการ ขึ้นอยู่กับผู้จำหน่าย [1][2][4][5]",
+  "note": null,
+  "flags": [],
+  "stats": {
+   "seconds": 1.42,
+   "prompt_tokens": 1479,
+   "completion_tokens": 40,
+   "gen_tok_per_s": 65.9,
+   "prompt_tok_per_s": 889.7
+  },
+  "wall_s": 1.49,
+  "sources": [
+   "นโยบายรับประกัน.docx › ย่อหน้า 8",
+   "นโยบายรับประกัน.docx › ย่อหน้า 6",
+   "คู่มือบริการ.pdf › หน้า 1",
+   "คู่มือบริการ.pdf › หน้า 1",
+   "นโยบายรับประกัน.docx › ย่อหน้า 7"
+  ]
+ },
+ {
+  "q": "ถ้าไม่มีใบเสร็จเคลมได้ไหม",
+  "type": "Word ย่อหน้า",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "ได้ ถ้าไม่มีใบเสร็จ ร้านจะตรวจสอบจากเลขซีเรียลแทน [1][2][3][4][5]",
+  "note": null,
+  "flags": [],
+  "stats": {
+   "seconds": 1.43,
+   "prompt_tokens": 1481,
+   "completion_tokens": 37,
+   "gen_tok_per_s": 66.4,
+   "prompt_tok_per_s": 908.1
+  },
+  "wall_s": 1.52,
+  "sources": [
+   "นโยบายรับประกัน.docx › ย่อหน้า 7",
+   "คู่มือบริการ.pdf › หน้า 1",
+   "คู่มือบริการ.pdf › หน้า 1",
+   "นโยบายรับประกัน.docx › ย่อหน้า 6",
+   "นโยบายรับประกัน.docx › ย่อหน้า 8"
+  ]
+ },
+ {
+  "q": "เบอร์ฝ่ายบริการ",
+  "type": "PDF/Word",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "02-555-0199 [1][2]",
+  "note": null,
+  "flags": [],
+  "stats": {
+   "seconds": 1.0,
+   "prompt_tokens": 1332,
+   "completion_tokens": 17,
+   "gen_tok_per_s": 64.6,
+   "prompt_tok_per_s": 897.9
+  },
+  "wall_s": 1.07,
+  "sources": [
+   "คู่มือบริการ.pdf › หน้า 1",
+   "นโยบายรับประกัน.docx › ย่อหน้า 10",
+   "คู่มือบริการ.pdf › หน้า 1",
+   "คู่มือบริการ.pdf › หน้า 1",
+   "คู่มือบริการ.pdf › หน้า 1"
+  ]
+ },
+ {
+  "q": "กู้ข้อมูลจากฮาร์ดดิสก์ใช้เวลากี่วัน",
+  "type": "Word ตาราง",
+  "ok": true,
+  "verdict": "✅ ถูก",
+  "kind": "answer",
+  "answer": "3 ถึง 5 วัน [1][2]",
+  "note": null,
+  "flags": [],
+  "stats": {
+   "seconds": 1.04,
+   "prompt_tokens": 1458,
+   "completion_tokens": 15,
+   "gen_tok_per_s": 60.9,
+   "prompt_tok_per_s": 896.2
+  },
+  "wall_s": 1.09,
+  "sources": [
+   "นโยบายรับประกัน.docx › ตาราง 1 › แถว 4",
+   "คู่มือบริการ.pdf › หน้า 1",
+   "คู่มือบริการ.pdf › หน้า 1",
+   "นโยบายรับประกัน.docx › ย่อหน้า 8",
+   "นโยบายรับประกัน.docx › ย่อหน้า 2"
+  ]
+ },
+ {
+  "q": "ค่าเปลี่ยนจอโน้ตบุ๊กเท่าไหร่",
+  "type": "ต้องตอบไม่พบ",
+  "ok": true,
+  "verdict": "✅ ตอบไม่พบ ถูกต้อง",
+  "kind": "not_found",
+  "answer": "ไม่พบข้อมูลในไฟล์",
+  "note": null,
+  "flags": [],
+  "stats": {
+   "seconds": 0.62,
+   "prompt_tokens": 1196,
+   "completion_tokens": 11,
+   "gen_tok_per_s": 65.2,
+   "prompt_tok_per_s": 981.8
+  },
+  "wall_s": 0.7,
+  "sources": [
+   "คู่มือบริการ.pdf › หน้า 1",
+   "นโยบายรับประกัน.docx › ย่อหน้า 4",
+   "คู่มือบริการ.pdf › หน้า 1"
+  ]
+ }
+]

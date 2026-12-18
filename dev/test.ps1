@@ -10,8 +10,8 @@ if (-not $py -or -not $server) { Write-Host 'Run 1-...bat (install) first.' -For
 if (Stop-Leftover) { Write-Host 'Stopped a running llama-server so the test measures only one model.' -ForegroundColor Yellow }
 Set-PyEnv
 $port = 8082; $summary = @()
-$models = Get-ChildItem $Models -Filter *.gguf | Where-Object { $_.Name -like "*$Model*" }
-foreach ($m in $models) {
+$ggufs = Get-ChildItem $Models -Filter *.gguf | Where-Object { $_.Name -like "*$Model*" }
+foreach ($m in $ggufs) {
   $name = $m.BaseName
   Write-Host "`n=== $name ===" -ForegroundColor Cyan
   $base = VramMB
