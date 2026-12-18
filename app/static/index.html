@@ -45,6 +45,10 @@
   .a.calc{background:var(--warn-soft);border-color:#f0dca6}
   .hint{color:var(--muted);font-size:13px;margin-top:4px}
   .a .text{white-space:pre-wrap}
+  .a .tbl{overflow-x:auto;margin:6px 0;white-space:normal}
+  .a .tbl table{border-collapse:collapse;font-size:13.5px}
+  .a .tbl th,.a .tbl td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+  .a .tbl th{background:var(--accent-soft)}
   .cite{border:none;background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:0 6px;margin:0 1px;font-size:12.5px;font-weight:600}
   .flag{margin-top:10px;background:var(--warn-soft);color:var(--warn);padding:6px 10px;border-radius:6px;font-size:13px}
   .srcs{margin-top:12px;display:flex;flex-direction:column;gap:6px}
@@ -182,8 +186,29 @@ function srcCard(s, id){
     ${(s.after || []).map(t => `<div class="ctx">${esc(t)}</div>`).join("")}</div>`;
 }
 
+// ตาราง markdown (| a | b |) → ตาราง HTML · รับข้อความที่ esc() แล้วเท่านั้น จึงไม่มี HTML จาก AI หลุดเข้ามา
+function mdTables(t){
+  const lines = t.split("\n"), out = [];
+  const isRow = l => /^\s*\|.*\|\s*$/.test(l);
+  const isSep = l => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
+  const cells = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+  for (let i = 0; i < lines.length; ){
+    if (!isRow(lines[i])) { out.push(lines[i]); i++; continue; }
+    let j = i; while (j < lines.length && isRow(lines[j])) j++;
+    const block = lines.slice(i, j);
+    if (block.length < 2) { out.push(lines[i]); i++; continue; }
+    const head = cells(block[0]);
+    const body = block.slice(1).filter(l => !isSep(l)).map(cells);
+    out.push(`<div class="tbl"><table><tr>${head.map(c => `<th>${c}</th>`).join("")}</tr>` +
+      body.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + `</table></div>`);
+    i = j;
+    if (i < lines.length && lines[i].trim() === "") i++;   // ไม่ให้มีบรรทัดว่างค้างใต้ตาราง (pre-wrap)
+  }
+  return out.join("\n").replace(/<\/div>\n/g, "</div>").replace(/\n<div class="tbl">/g, "<div class=\"tbl\">");
+}
+
 function render(d, id){
-  const text = esc(d.answer).replace(/\[(\d+)\]/g, (m, n) => `<button class="cite" data-t="${id}" data-n="${n}">${n}</button>`);
+  const text = mdTables(esc(d.answer)).replace(/\[(\d+)\]/g, (m, n) => `<button class="cite" data-t="${id}" data-n="${n}">${n}</button>`);
   const cited = d.sources.filter(s => s.cited), other = d.sources.filter(s => !s.cited);
   let h = `<div class="text">${text}</div>`;
   if (d.kind === "not_found") h += `<div class="hint">ลองพิมพ์ชื่อสินค้า รหัส หรือคำที่น่าจะอยู่ในไฟล์ หรือเปิดดูผลค้นหาใกล้เคียงด้านล่าง</div>`;

@@ -1,10 +1,2 @@
-# LFS track model weights
-*.gguf filter=lfs diff=lfs merge=lfs -text
-*.safetensors filter=lfs diff=lfs merge=lfs -text
-*.bin filter=lfs diff=lfs merge=lfs -text
-
-# Exclude runtime artifacts
-runtime/
-logs/
-app/__pycache__/
-*.pyc
+# .bat files must keep CRLF line endings (cmd can misread LF)
+*.bat -text

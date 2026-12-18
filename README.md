@@ -1,83 +1,83 @@
 # Folder Chat — ผู้ช่วยค้นหาข้อมูลในโฟลเดอร์
 
-[![GitHub](https://img.shields.io/badge/GitHub-folder--chat--github-blue?logo=github)](https://github.com/kalvinmoonlight-svg/folder-chat-github)
-[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-yellow)](https://huggingface.co/noppanan12345/folder-chat-models)
-[![Download](https://img.shields.io/badge/%F0%9F%93%A5%20Download%20Now-v1.0.0-brightgreen)](https://github.com/kalvinmoonlight-svg/folder-chat-github/releases/tag/v1.0.0)
+[![Download](https://img.shields.io/badge/%F0%9F%93%A5%20Download-Releases-brightgreen)](https://github.com/kalvinmoonlight-svg/folder-chat-github/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 ![UI Screenshot](dev/screens/ui-chat-2026-12-04.png)
 
-ถามข้อมูลจากไฟล์ Excel / CSV / TXT ของคุณเป็นภาษาไทย ทำงานในเครื่องทั้งหมด ไฟล์และคำถามไม่ถูกส่งออกอินเทอร์เน็ต
+ถามข้อมูลจากไฟล์ Excel / CSV / TXT / Word / PDF ของคุณเป็นภาษาไทย ทำงานในเครื่องทั้งหมด
+ไฟล์และคำถามไม่ถูกส่งออกอินเทอร์เน็ต (ใช้เน็ตเฉพาะตอนติดตั้งครั้งแรก)
 
 ## 📋 ความต้องการของเครื่อง
 - Windows 10/11 64-bit, RAM 16GB ขึ้นไป
-- การ์ดจอ VRAM 8GB ขึ้นไป (NVIDIA / AMD / Intel Arc)
-- พื้นที่ว่าง ~5GB + อินเทอร์เน็ตตอนติดตั้งครั้งแรก
+- การ์ดจอ VRAM 8GB ขึ้นไป (NVIDIA / AMD / Intel Arc — ใช้ Vulkan)
+- พื้นที่ว่าง ~5GB + อินเทอร์เน็ตตอนติดตั้งครั้งแรก (โหลดประมาณ 3GB)
+- **ไม่ต้อง**ลง Python หรือ Git เอง ตัวติดตั้งโหลดทุกอย่างมาไว้ในโฟลเดอร์โปรแกรม
 
-### 🔤 OCR สำหรับ PDF ภาพสแกน (ไม่บังคับ)
-ถ้าต้องการอ่าน PDF ภาพสแกน ต้องติดตั้ง Tesseract OCR เพิ่มเติม:
-1. ดาวน์โหลดและติดตั้ง Tesseract: https://github.com/UB-Mannheim/tesseract/wiki
-2. ดาวน์โหลดไฟล์ภาษาไทย: https://github.com/tesseract-ocr/tesseract/raw/main/tessdata/tha.traineddata
-3. วางไฟล์ `tha.traineddata` ไปที่: `C:\Program Files\Tesseract-OCR\tessdata\`
-4. Restart เครื่อง
+## 🚀 วิธีใช้งาน
 
-**หมายเหตุ:** ถ้าไม่ติดตั้ง OCR → PDF ภาพสแกนจะยังอ่านไม่ได้ (แต่ PDF ที่มีข้อความยังใช้ได้ปกติ)
-
-## 🚀 วิธีใช้งาน (3 ขั้นตอนง่าย ๆ)
-
-### **Step 1: ดาวน์โหลด**
-1. ไปที่: https://github.com/kalvinmoonlight-svg/folder-chat-github/releases/tag/v1.0.0
-2. ดาวน์โหลด `FolderChat-v1.0.0.zip` (186 MB)
-3. แตก ZIP → ได้โฟลเดอร์ `folder-chat`
-
-### **Step 2: ติดตั้ง**
-1. ดับเบิลคลิก `install-onclick.bat`
-2. รอ ~10-20 นาที (โปรแกรมจะดาวน์โหลด models อัตโนมัติ)
-3. เสร็จแล้วกด OK
-
-### **Step 3: ใช้งาน**
-1. คัดลอกไฟล์ที่ต้องการค้นหา ใส่โฟลเดอร์ `ใส่ไฟล์ตรงนี้/`
-2. ดับเบิลคลิก `2-เปิดใช้งาน.bat`
-3. หน้าแชทจะเปิดในเบราว์เซอร์ — ใช้งานได้เลย!
+1. **ดาวน์โหลด** — ไปที่ [Releases](https://github.com/kalvinmoonlight-svg/folder-chat-github/releases/latest)
+   โหลดไฟล์ `FolderChat-....zip` (ไม่กี่ MB) แล้ว **แตกไฟล์ก่อน** (คลิกขวา → Extract All...)
+   หรือกดปุ่ม Code → Download ZIP ในหน้านี้ก็ได้
+2. **ติดตั้ง** — ดับเบิลคลิก `1-ติดตั้ง.bat` (หรือ `install-onclick.bat` ตัวเดียวกัน)
+   ครั้งแรกครั้งเดียว ประมาณ 10-20 นาที ตัวติดตั้งจะโหลด Python, llama.cpp และโมเดล AI ให้เอง
+3. **ใช้งาน** — คัดลอกไฟล์ที่ต้องการค้นหาใส่โฟลเดอร์ `ใส่ไฟล์ตรงนี้` แล้วดับเบิลคลิก `2-เปิดใช้งาน.bat`
+   หน้าแชทจะเปิดในเบราว์เซอร์ ใส่ไฟล์เพิ่มระหว่างใช้ ให้กดปุ่ม "อ่านไฟล์ใหม่"
 
 ## 📁 ไฟล์ที่รองรับ
-`.xlsx` `.xlsm` `.csv` `.txt` `.md` `.docx` `.pdf` (ข้อความอย่างเดียว) + **OCR สำหรับ PDF ภาพสแกน** (ถ้าติดตั้ง Tesseract)
+| รองรับ | ยังไม่รองรับ |
+|---|---|
+| `.xlsx` `.xlsm` `.csv` `.txt` `.md` `.docx` `.pdf` (PDF ที่มีข้อความ) | `.xls` / `.doc` แบบเก่า (Save As เป็น `.xlsx` / `.docx` ก่อน), PDF ที่เป็นภาพสแกน, PowerPoint, รูปภาพ, ไฟล์ติดรหัสผ่าน |
 
-## โมเดลที่ใช้
-- Qwen3-4B-Instruct-2507 (Apache 2.0) ผ่าน llama.cpp (MIT)
-- ThaiQwen / Typhoon 2.5 Qwen3-4B (ถ้ามีใน models/)
+PDF ภาษาไทยบางไฟล์ ข้อความที่อ่านได้อาจเพี้ยนเล็กน้อย (ขึ้นกับฟอนต์/โปรแกรมที่สร้าง PDF)
+ไฟล์ที่อ่านไม่ได้จะแสดงเหตุผลในหน้าแชท ไม่ทำให้โปรแกรมค้าง
 
-## โครงสร้างโปรเจค
+## 💬 ขอบเขตการตอบ
+- **เหมาะกับ** ถามหาข้อมูลในไฟล์ เช่น "ลูกค้า X เบอร์อะไร", "สินค้า Y ราคาเท่าไหร่", "วันที่ 15 ธ.ค. มีโปรอะไรบ้าง"
+  ทุกคำตอบบอกที่มา (ไฟล์ › ชีท › แถว) กด "เปิดไฟล์" ตรวจได้ทันที ถ้าไม่มีข้อมูลจะตอบว่า "ไม่พบข้อมูลในไฟล์"
+- **ยังไม่เหมาะกับ** นับ / รวมยอด / คำนวณ (ระบบแจ้งว่ายังทำไม่ได้ เพื่อกันตัวเลขผิด), สรุปทั้งไฟล์, ความรู้ทั่วไปนอกไฟล์
+- AI อาจผิดพลาดได้ ข้อมูลสำคัญ (ราคา สัญญา ตัวเลขการเงิน) ให้ตรวจจากไฟล์ต้นฉบับทุกครั้ง
+
+## 🧠 ทำงานอย่างไร
+- ค้นหา: SQLite FTS5 + ตัดคำไทยด้วย PyThaiNLP (BM25) + โบนัสรหัสสินค้า / ชื่อไฟล์ / คอลัมน์ราคา
+- ตอบ: Qwen3-4B-Instruct-2507 (Q4_K_M, ~2.5GB) ผ่าน `llama-server` ของ llama.cpp ในเครื่อง
+- ตัวเลข วันที่ สถานะ คำนวณด้วยโค้ด AI มีหน้าที่เรียบเรียงคำตอบและใส่เลขอ้างอิงเท่านั้น
+
+## 🗂️ โครงสร้างโปรเจค
 ```
 folder-chat/
-├── 1-ติดตั้ง.bat        # ติดตั้งครั้งแรก
-├── 2-เปิดใช้งาน.bat     # เปิดแชท
-├── app/                  # source code
-│   ├── server.py         # Flask web server
-│   ├── engine.py         # RAG engine
-│   ├── llm.py            # llama.cpp wrapper
-│   └── readers.py        # file readers
-├── models/               # model weights (.gguf) — ใช้ Git LFS
-├── tools/                # PowerShell scripts
-│   ├── setup.ps1
-│   └── chat.ps1
-├── runtime/              # venv, llama binary (ไม่ commit)
-├── logs/                 # log files (ไม่ commit)
-└── ใส่ไฟล์ตรงนี้/          # โฟลเดอร์ให้ผู้ใช้วางไฟล์
+├── 1-ติดตั้ง.bat / install-onclick.bat   # ติดตั้งครั้งแรก (เรียก tools/setup.ps1)
+├── 2-เปิดใช้งาน.bat                      # เปิดแชท (เรียก tools/chat.ps1)
+├── อ่านก่อน.txt                          # คู่มือสั้นสำหรับผู้ใช้
+├── app/
+│   ├── server.py      # web server (http.server ในตัว Python) + หน้าแชท app/static/index.html
+│   ├── engine.py      # index + ค้นหา
+│   ├── answer.py      # สร้าง prompt / ตรวจคำตอบ / เลขอ้างอิง
+│   ├── llm.py         # คุยกับ llama-server (OpenAI-compatible API)
+│   ├── readers.py     # อ่าน Excel / CSV / TXT / Word / PDF
+│   └── dates.py       # จับวันที่ไทย/สากล
+├── tools/             # PowerShell: setup.ps1, chat.ps1, common.ps1
+├── dev/               # ชุดทดสอบ + สคริปต์ทำ release (สำหรับนักพัฒนา)
+├── ใส่ไฟล์ตรงนี้/       # วางไฟล์ของผู้ใช้ (ไม่ขึ้น GitHub)
+├── runtime/           # Python + ไลบรารี + llama.cpp + index.db (สร้างตอนติดตั้ง, ไม่ขึ้น GitHub)
+├── models/            # ไฟล์โมเดล .gguf (โหลดตอนติดตั้ง, ไม่ขึ้น GitHub)
+└── logs/              # log การติดตั้ง/ใช้งาน (ไม่ขึ้น GitHub)
 ```
 
-## 🔗 ลิงก์สำคัญ
-- **GitHub Repo**: https://github.com/kalvinmoonlight-svg/folder-chat-github
-- **Hugging Face Models**: https://huggingface.co/noppanan12345/folder-chat-models
-- **Release v1.0.0**: https://github.com/kalvinmoonlight-svg/folder-chat-github/releases/tag/v1.0.0
-
----
+## 🛠️ สำหรับนักพัฒนา
+- ทดสอบการค้นหา: `python dev/tests/run_eval.py` (hit@1 / hit@5)
+- ทดสอบทั้งระบบกับโมเดลจริง: `dev\test.bat`
+- ทำไฟล์ release: `dev\make_release.bat` เท่านั้น — สคริปต์ใส่เฉพาะไฟล์โปรแกรม และตรวจซ้ำว่าไม่มี
+  `runtime/` `models/` `logs/` `index.db` หรือไฟล์ใน `ใส่ไฟล์ตรงนี้` หลุดเข้าไป
+  **ห้าม zip ทั้งโฟลเดอร์เอง** (จะติด index.db / ประวัติแชท / .git ที่มีข้อมูลส่วนตัว)
+- ไฟล์ใน `dev/test_data*` เป็นข้อมูลสมมติทั้งหมด
 
 ## 📜 License
-- Model: Apache 2.0 (Qwen3-4B-Instruct)
-- llama.cpp: MIT
-- Code: MIT
+- โค้ด Folder Chat: [MIT](LICENSE)
+- โมเดลและโปรแกรมที่ตัวติดตั้งโหลดมา (Qwen3 Apache-2.0, llama.cpp MIT ฯลฯ): ดู [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ## ⚠️ Known Issues
 - PDF ภาษาไทยบางไฟล์ ข้อความอาจเพี้ยน (ขึ้นกับฟอนต์/โปรแกรมที่สร้าง)
-- ยังไม่รองรับ .xls / .doc เก่า (ให้ Save As เป็น .xlsx / .docx ก่อน)
-- PDF ภาพสแกน (OCR) ยังไม่รองรับ
+- PDF ภาพสแกนยังอ่านไม่ได้
+- ยังไม่รองรับ .xls / .doc แบบเก่า
+- ระบบไม่จำคำถามก่อนหน้า ให้ถามทีละเรื่องและพิมพ์ให้ครบในตัว

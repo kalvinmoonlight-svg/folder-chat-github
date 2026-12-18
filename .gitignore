@@ -1,16 +1,29 @@
-# Runtime artifacts (ไม่ commit)
+# ===== ห้ามขึ้น GitHub: ข้อมูลผู้ใช้ และของที่สร้างตอนติดตั้ง/ใช้งาน =====
+# ไฟล์งานของผู้ใช้ (เก็บไว้แค่ .gitkeep ให้โฟลเดอร์มีอยู่)
+ใส่ไฟล์ตรงนี้/*
+!ใส่ไฟล์ตรงนี้/.gitkeep
+# runtime/index.db มีสำเนาข้อความจากไฟล์ผู้ใช้ · logs/ มีประวัติคำถาม
 runtime/
 logs/
-app/__pycache__/
+*.db
+# โมเดล (ผู้ใช้โหลดเองตอนติดตั้ง) และไฟล์ zip ที่ build ออกมา
+models/
+*.gguf
+*.zip
+dev/release/
+dev/results/*mock*
+
+# ===== บันทึกภายใน / ข้อมูลทดสอบที่มาจากเว็บจริง =====
+*-สรุปสถานะ-*.md
+AI-Projects-Roadmap.md
+dev/test_data/jib_*.xlsx
+_to_delete/
+_dev/
+
+# ===== Python / OS =====
+__pycache__/
 *.pyc
 *.pyo
-_dev/
-_to_delete/
-
-# Model weights — ใช้ LFS (ไม่ ignore)
-# models/*.gguf
-
-# OS files
+.DS_Store
 Thumbs.db
 Desktop.ini
-.DS_Storedev/release/

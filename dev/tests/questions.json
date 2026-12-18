@@ -20,7 +20,7 @@
  {"q":"ใครต้องติดต่อ Synnex","file":"บันทึกประชุม.txt","has":"คุณเอ","type":"ตรงตัว"},
  {"q":"DGX Spark Central 2025-01-01 ขายได้กี่เครื่อง","file":"Simulated_AI_Sales.xlsx","has":"Region: Central","type":"อังกฤษ"},
  {"q":"Edge Expert AI Box total revenue summary","file":"Simulated_AI_Sales.xlsx","has":"Revenue_Summary","type":"อังกฤษ"},
- {"q":"SSD Corsair MP600 ราคา","file":"jib_Corsair_60.xlsx","has":"MP600","type":"ตรงตัว"},
+ {"q":"SSD Corsair MP600 ราคา","file":"SSD_ตัวอย่าง.xlsx","has":"MP600","type":"ตรงตัว"},
  {"q":"ถ้าใช้รถตัวเองไปหาลูกค้า เบิกยังไง","file":"ระเบียบบริษัท.txt","has":"กิโลเมตรละ","type":"ถามอ้อม"},
  {"q":"ทำงานสายได้กี่ครั้งก่อนโดนเตือน","file":"ระเบียบบริษัท.txt","has":"3 ครั้ง","type":"ถามอ้อม"},
  {"q":"ของที่ขายพังภายในสัปดาห์แรกทำไง","file":"ระเบียบบริษัท.txt","has":"7 วัน","type":"ถามอ้อม"},

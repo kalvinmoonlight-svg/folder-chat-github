@@ -1,24 +1,10 @@
-# Folder Chat - Dependencies
-# Python 3.10+ required
+# Folder Chat — Python libraries
+# ผู้ใช้ทั่วไปไม่ต้องใช้ไฟล์นี้: 1-ติดตั้ง.bat (tools/setup.ps1) ติดตั้งชุดเดียวกันนี้ให้เองใน runtime/site
+# สำหรับนักพัฒนา: pip install -r requirements.txt  (Python 3.10+)
+pythainlp>=5.0      # ตัดคำภาษาไทย
+openpyxl>=3.1       # อ่าน .xlsx / .xlsm
+python-docx>=1.0    # อ่าน .docx
+pypdfium2>=4.0      # อ่าน .pdf (pypdf / pdfminer อ่านภาษาไทยเพี้ยน จึงไม่ใช้)
 
-# Web server
-flask>=3.0
-
-# Thai NLP
-pythainlp>=5.0
-
-# Vector embeddings (Hybrid search)
-sentence-transformers>=2.7
-
-# Numerical computing
-numpy>=1.24
-
-# File readers
-openpyxl>=3.1
-python-docx>=1.0
-pypdf>=4.0
-
-# OCR (for scanned PDFs)
-pytesseract>=0.3
-pdf2image>=1.16
-Pillow>=10.0
+# ไม่บังคับ: ค้นหาแบบ semantic เสริม (ตัวติดตั้งหลักไม่ได้ลง เพราะใหญ่ ~2GB และช้าบนเครื่องไม่มี GPU)
+# sentence-transformers>=2.7

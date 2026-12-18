@@ -29,7 +29,7 @@ try:
         from runtime.line_engine import LineOCR
         _ocr_engine = LineOCR(_openthai_dir, threads=4)
         _OCR_AVAILABLE = True
-except ImportError:
+except Exception:   # ไม่มี/โหลด OCR ไม่ได้ → ข้ามไป (PDF สแกนจะแจ้งว่ายังอ่านไม่ได้) ไม่ให้ทั้งโปรแกรมล่ม
     pass
 
 

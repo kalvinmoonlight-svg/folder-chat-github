@@ -5,7 +5,7 @@ import datetime, hashlib, os, sys, zipfile
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA_DIR = "ใส่ไฟล์ตรงนี้"
-INCLUDE_FILES = ["1-ติดตั้ง.bat", "2-เปิดใช้งาน.bat", "อ่านก่อน.txt"]
+INCLUDE_FILES = ["1-ติดตั้ง.bat", "2-เปิดใช้งาน.bat", "install-onclick.bat", "อ่านก่อน.txt", "LICENSE", "THIRD_PARTY_NOTICES.md"]
 INCLUDE_DIRS = ["app", "tools"]
 FORBIDDEN = ["runtime/", "models/", "logs/", "dev/", "_to_delete/", "index.db", "chat_history", "__pycache__", ".pyc", ".gguf"]
 MAX_MB = 5

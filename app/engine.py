@@ -9,20 +9,26 @@ from dates import find_dates
 SCHEMA_VERSION = 6  # v2: spans  v3: files.note  v4: ตัด ฯ  v5: รองรับ .docx/.pdf  v6: embeddings table
 MAX_FILES = 5000         # เพดานจำนวนไฟล์
 MAX_ROWS = 500_000       # เพดานจำนวนแถวรวมทุกไฟล์
+PRICE_WORDS = {"ราคา", "price", "srp", "vat", "prices"}
+PRICE_COL = re.compile(r"(ราคา|price|srp|dealer|vat)[^|:\n]*:", re.I)  # ชื่อคอลัมน์ราคาในแถว เช่น "SRP: 40449"
 MAX_TEXT_MB = 50         # ไฟล์ข้อความใหญ่กว่านี้ข้าม (มักเป็นไฟล์ log)
 
 # M2: Vector embeddings (lazy load — โหลดเมื่อใช้ครั้งแรก)
 _EMBED_MODEL = None
+_EMBED_TRIED = False   # ลองโหลดครั้งเดียว (เดิมลอง import ใหม่ทุกแถวตอน index → ช้า + log รก)
 def _get_embed_model():
-    global _EMBED_MODEL
-    if _EMBED_MODEL is None:
+    global _EMBED_MODEL, _EMBED_TRIED
+    if not _EMBED_TRIED:
+        _EMBED_TRIED = True
         try:
             from sentence_transformers import SentenceTransformer
             _EMBED_MODEL = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
-        except Exception as e:
-            print(f"[WARN] sentence-transformers not available: {e}")
-            return None
+        except Exception:
+            _EMBED_MODEL = None
     return _EMBED_MODEL
+
+def _embed_available():
+    return _get_embed_model() is not None
 
 def _encode(text: str):
     """Encode text to vector (returns None if model not available)"""
@@ -184,204 +190,102 @@ class Engine:
 
     # ---------- search ----------
     def search(self, query, k=5):
-        """Hybrid search: keyword (BM25) + semantic (vector cosine similarity) + fallback LIKE + filename priority"""
+        """ค้นหา: BM25 (FTS5) เป็นหลัก แล้วบวกคะแนนพิเศษ
+        - รหัสสินค้า/เอกสาร (มีตัวอักษร + ขีด/จุด เช่น CSMAT-01.3) ที่ตรงแบบตัวอักษรเป๊ะ
+        - ชื่อไฟล์ที่ผู้ใช้พิมพ์ในคำถาม (เช่น "comset" หรือ "comset test.xlsx")
+        - คำถามเรื่องราคา → แถวที่มีคอลัมน์ราคา (ราคา/Price/SRP/Dealer/Vat) ได้คะแนนเพิ่ม
+        คะแนนเพิ่มเป็น "โบนัส" บนผล FTS ไม่ได้แทนที่ผล FTS (แบบเดิมแทนที่ ทำให้คำถามอื่นพัง)"""
         q = [t for t in tokenize(query) if t not in STOP] or tokenize(query)
         q = list(dict.fromkeys(q))
         if not q:
             return []
-
-        # M1: BM25 keyword search
+        ql = normalize(query).lower()
+        ask_price = bool(re.search(r"ราคา|price|srp|vat", ql))
+        if ask_price:  # คำว่า "ราคา" ให้ไปตรงกับคอลัมน์ราคา (โบนัสข้อ 3) แทนการนับเป็นคำค้น
+            q = [t for t in q if t not in PRICE_WORDS] or q
         match = " OR ".join('"' + t.replace('"', '""') + '"' for t in q)
-        
-        # NEW: ถ้า query มีคำว่า "ราคา" → ดึง chunk ที่มีข้อมูลราคาโดยตรง (ก่อน FTS)
-        query_lower = query.lower()
-        prioritize_price = any(w in query_lower for w in ['ราคา', 'price', 'srp', 'vat'])
-        
-        if prioritize_price:
-            # ดึง chunk ที่มีข้อมูลราคา (Dealer Ex.Vat, SRP, Vat) จาก DB
-            price_rows = self.db.execute(
-                "SELECT id FROM chunks WHERE (text LIKE '%Dealer Ex.Vat%' OR text LIKE '%SRP%' OR text LIKE '%Vat%') LIMIT 50"
-            ).fetchall()
-            if price_rows:
-                # ใช้ price_rows เป็น rows เลย (ไม่ใช้ FTS)
-                rows = [(r[0], 0.0, "") for r in price_rows[:k]]
-            else:
-                rows = self.db.execute(
-                    "SELECT rowid, bm25(fts), tok FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT 100", (match,)
-                ).fetchall()
-        else:
-            rows = self.db.execute(
-                "SELECT rowid, bm25(fts), tok FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT 100", (match,)
-            ).fetchall()
-        
-        # NEW: Extract filenames from query and prioritize them
-        # ถ้ามีชื่อไฟล์ใน query (เช่น "comset", "การเงิน") → ให้ prioritize ไฟล์นั้น
-        query_lower = query.lower()
-        filename_priorities = {}  # bonus score ต่อคำที่เจอ
-        
-        # จับทั้งชื่อไฟล์เต็ม (comset test.xlsx) และคำก่อนหน้านามสกุล (comset test)
-        possible_files = re.findall(r'([a-zA-Z0-9-]+(?: [a-zA-Z0-9-]+)*\.(?:xlsx|xls|csv|txt|docx|pdf))', query_lower)
-        for f in possible_files:
-            stem = f.rsplit('.', 1)[0]  # ตัดนามสกุลออก เช่น "comset test"
-            filename_priorities[stem] = 2.0  # bonus สูงสำหรับไฟล์ที่ระบุชื่อตรงๆ
-        
-        # Fallback: ถ้าไม่มีนามสกุลให้จับ แต่มีคำที่อาจเป็นชื่อไฟล์ (เช่น "comset" เฉยๆ)
-        # ให้ scan หาไฟล์ที่มี stem ตรงกับคำใดคำหนึ่งใน query
-        if not filename_priorities:
-            # แยกคำจาก query แล้วเช็คว่ามีไฟล์ไหนที่ชื่อตรงกัน
-            query_words = re.findall(r'[a-zA-Z0-9-]+', query_lower)
-            all_paths = set()
-            for (path,) in self.db.execute("SELECT DISTINCT path FROM chunks"):
-                all_paths.add(path)
-            
-            for word in query_words:
-                if len(word) < 3:  # ข้ามคำสั้นๆ เช่น "ใน", "มี"
-                    continue
-                # เช็คว่ามีไฟล์ไหนที่ชื่อมีคำนี้
-                for path in all_paths:
-                    basename = os.path.basename(path).lower()
-                    if word in basename:
-                        filename_priorities[word] = 1.5  # bonus น้อยลงเพราะไม่แน่ใจ
-        
-        # NEW: ถ้า query มีคำว่า "ราคา" → prioritize chunk ที่มีข้อมูลราคา (Dealer Ex.Vat, SRP)
-        query_lower = query.lower()
-        prioritize_price = any(w in query_lower for w in ['ราคา', 'price', 'srp', 'vat'])
-        
-        if prioritize_price:
-            # ลองดึง chunk ที่มีข้อมูลราคาโดยตรง (จาก DB)
-            price_chunks = self.db.execute(
-                "SELECT id FROM chunks WHERE (text LIKE '%Dealer Ex.Vat%' OR text LIKE '%SRP%' OR text LIKE '%Vat%') LIMIT 50"
-            ).fetchall()
-            if price_chunks:
-                # ใช้ rowid เหล่านี้เป็น base แทน FTS match
-                like_rows = price_chunks
-        
-        # Fallback: ถ้า query มีรูปแบบรหัส (เช่น CSMAT-01.3) → ลอง LIKE query ด้วย raw text ก่อน
-        # เพราะ tokenizer อาจตัดรหัสพวกนี้ออกแล้วไม่ match กับ FTS5 index
-        raw_query = query.strip()
-        # ดึงรหัสที่มี - หรือ . ออกมา (เช่น CSMAT-01.3, RP-2611-001)
-        code_pattern = r'[a-zA-Z0-9]+(?:[-\.][a-zA-Z0-9]+)+'
-        codes = re.findall(code_pattern, raw_query)
-        
-        fts_rows = []
-        like_rows = []
-        
-        # NEW: ถ้า query มีคำว่า "ราคา" → ดึง chunk ที่มีข้อมูลราคาโดยตรง (ก่อน FTS)
-        query_lower = query.lower()
-        prioritize_price = any(w in query_lower for w in ['ราคา', 'price', 'srp', 'vat'])
-        
-        if prioritize_price:
-            # ดึง chunk ที่มีข้อมูลราคา (Dealer Ex.Vat, SRP, Vat) จาก DB
-            price_rows = self.db.execute(
-                "SELECT id FROM chunks WHERE (text LIKE '%Dealer Ex.Vat%' OR text LIKE '%SRP%' OR text LIKE '%Vat%') LIMIT 50"
-            ).fetchall()
-            if price_rows:
-                like_rows = [(r[0],) for r in price_rows]  # ใช้เป็น base
-        
-        # Fallback: ถ้า query มีรูปแบบรหัส (เช่น CSMAT-01.3) → ลอง LIKE query ด้วย raw text ก่อน
-        # เพราะ tokenizer อาจตัดรหัสพวกนี้ออกแล้วไม่ match กับ FTS5 index
-        raw_query = query.strip()
-        # ดึงรหัสที่มี - หรือ . ออกมา (เช่น CSMAT-01.3, RP-2611-001)
-        code_pattern = r'[a-zA-Z0-9]+(?:[-\.][a-zA-Z0-9]+)+'
-        codes = re.findall(code_pattern, raw_query)
-        
-        if codes:
-            # มีรหัสใน query → ลอง LIKE แต่ละรหัส (exact match ก่อน)
-            for code in codes:
-                code_rows = self.db.execute(
-                    "SELECT rowid FROM chunks WHERE text LIKE ? LIMIT 100",
-                    (f"%{code}%",)
-                ).fetchall()
-                if code_rows:
-                    # merge code_rows เข้ากับ like_rows เดิม (ถ้ามี) แทนที่จะ override
-                    like_ids = {r[0] for r in like_rows}
-                    for (rid,) in code_rows:
-                        if rid not in like_ids:
-                            like_rows.append((rid,))
-                            like_ids.add(rid)
-                    # เสริมด้วย FTS5 (เพื่อได้ context มากขึ้น)
-                    fts_match = " OR ".join('"' + t.replace('"', '""') + '"' for t in q)
-                    fts_extra = self.db.execute(
-                        "SELECT rowid FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT ?",
-                        (fts_match, 50)
-                    ).fetchall()
-                    for (rid,) in fts_extra:
-                        if rid not in like_ids:
-                            like_rows.append((rid,))
-                            like_ids.add(rid)
-                    # ใช้ combined results
-                    rows = [(r[0], 0.0, code) for r in like_rows[:k]]
-                    break
-            else:
-                # ไม่เจอรหัสอะไรเลยจาก LIKE → กลับไปใช้ FTS5
-                fts_rows = rows
-        else:
-            # ไม่มี codes ใน query → ถ้ามี like_rows (จาก prioritize_price) ให้ใช้เลย
-            # ถ้าไม่มี → ใช้ FTS5 แทน
-            if not like_rows:
-                fts_rows = rows
-        keyword_scores = {}
-        for rid, bm, tok in rows:
-            have = set(tok.split())
-            cover = sum(1 for t in q if t in have) / len(q)
-            keyword_scores[rid] = -bm * (0.2 + cover ** 2)
+        cand = {}   # rid -> คะแนน BM25×coverage (ยิ่งมากยิ่งดี)
+        for rid, bm, tok in self.db.execute(
+                "SELECT rowid, bm25(fts), tok FROM fts WHERE fts MATCH ? ORDER BY bm25(fts) LIMIT 100", (match,)):
+            cand[rid] = -bm * (0.2 + self._cover(q, tok) ** 2)
 
-        # M2: Semantic search (vector cosine similarity)
-        semantic_scores = {}
+        # 1) รหัส: ต้องมีตัวอักษรอย่างน้อย 1 ตัว (กันวันที่ 2025-01-01 / เลขทศนิยม ถูกนับเป็นรหัส)
+        codes = [c for c in re.findall(r"[a-z0-9]+(?:[-.][a-z0-9]+)+", ql) if re.search(r"[a-z]", c)]
+        code_ids = set()
+        for code in codes:
+            for (rid,) in self.db.execute("SELECT id FROM chunks WHERE lower(text) LIKE ? LIMIT 100", (f"%{code}%",)):
+                code_ids.add(rid)
+
+        # 2) ชื่อไฟล์ในคำถาม: ชื่อเต็มมีนามสกุล หรือคำภาษาอังกฤษ 3 ตัวขึ้นไปที่อยู่ในชื่อไฟล์ (เช่น comset)
+        paths = [p for (p,) in self.db.execute("SELECT DISTINCT path FROM chunks")]
+        named = {}  # path -> โบนัส
+        for f in re.findall(r"([^\s/\\]+(?: [^\s/\\]+)*?\.(?:xlsx|xlsm|csv|txt|md|docx|pdf))", ql):
+            for p in paths:
+                base = os.path.basename(p).lower()   # "ราคาใน comset test.xlsx" ลงท้ายด้วยชื่อไฟล์
+                if f.endswith(base) and (len(f) == len(base) or f[-len(base) - 1] in " \"'(:"):
+                    named[p] = 1.2
+        if not named:
+            for w in set(re.findall(r"[a-z][a-z0-9_]{2,}", ql)):
+                for p in paths:
+                    if w in os.path.splitext(os.path.basename(p))[0].lower():
+                        named[p] = 1.2
+
+        # 3) คำถามเรื่องราคา + ระบุไฟล์ → ดึงแถวที่มีคอลัมน์ราคาของไฟล์นั้นมาเป็นตัวเลือกด้วย
+        if ask_price and named:
+            for p in named:
+                for (rid,) in self.db.execute(
+                        "SELECT id FROM chunks WHERE path=? AND (text LIKE '%ราคา%' OR text LIKE '%price%' "
+                        "OR text LIKE '%srp%' OR text LIKE '%dealer%' OR text LIKE '%vat%') ORDER BY id LIMIT 50", (p,)):
+                    cand.setdefault(rid, 0.0)
+        for rid in code_ids:
+            cand.setdefault(rid, 0.0)
+        if not cand:
+            return []
+
+        # 4) semantic (เสริม ถ้าติดตั้ง sentence-transformers ไว้ — ตัวติดตั้งหลักไม่ได้ลง)
+        sem = self._semantic(query, cand) if _embed_available() else {}
+
+        top = max(cand.values()) or 1.0
+        scored = []
+        for rid, kw in cand.items():
+            path, text, tok = self._meta(rid)
+            s = kw / top                                   # 0..1 เทียบกับแถวที่ดีที่สุด
+            if rid in code_ids:
+                s += 1.0
+            s += named.get(path, 0.0)
+            if ask_price and PRICE_COL.search(text):
+                s += 0.3
+            if sem:
+                s = 0.7 * s + 0.3 * sem.get(rid, 0.0)
+            scored.append((s, rid, self._cover(q, tok)))
+        scored.sort(key=lambda x: (-x[0], x[1]))
+        return [self._chunk(rid, round(s, 3), round(cover, 2)) for s, rid, cover in scored[:k]]
+
+    @staticmethod
+    def _cover(q, tok):
+        have = set(tok.split())
+        return sum(1 for t in q if t in have) / len(q)
+
+    def _meta(self, rid):
+        path, text = self.db.execute("SELECT path, text FROM chunks WHERE id=?", (rid,)).fetchone()
+        r = self.db.execute("SELECT tok FROM fts WHERE rowid=?", (rid,)).fetchone()
+        return path, text, (r[0] if r else "")
+
+    def _semantic(self, query, cand):
         q_vec = _encode(query)
-        if q_vec is not None:
-            import numpy as np
-            q_arr = np.array(q_vec)
-            # โหลด embeddings ทั้งหมด (batch)
-            emb_rows = self.db.execute("SELECT chunk_id, vec FROM embeddings LIMIT 10000").fetchall()
-            for cid, vec_json in emb_rows:
-                try:
-                    v = np.array(json.loads(vec_json))
-                    sim = float(np.dot(q_arr, v) / (np.linalg.norm(q_arr) * np.linalg.norm(v) + 1e-8))
-                    semantic_scores[cid] = sim
-                except Exception:
-                    pass
-
-        # Hybrid scoring: รวม BM25 + cosine similarity
-        all_ids = set(keyword_scores) | set(semantic_scores)
-        final_scores = []
-        for rid in all_ids:
-            kw = keyword_scores.get(rid, 0.0)
-            sem = semantic_scores.get(rid, 0.0)
-            # weighted sum: 60% keyword + 40% semantic
-            final = 0.6 * kw + 0.4 * sem
-            final_scores.append((final, rid))
-
-        final_scores.sort(reverse=True)
-    
-        # Diversity penalty: ไม่ให้ไฟล์เดียวกันครองทุก slot + filename priority bonus
-        from collections import Counter
-        path_counts = Counter()
-        diverse_scores = []
-        for score, rid in final_scores:
-            # ดึง path ของ chunk นี้
-            path_row = self.db.execute("SELECT path FROM chunks WHERE id=?", (rid,)).fetchone()
-            path = path_row[0] if path_row else "unknown"
-            
-            # NEW: ถ้า filename ตรงกับ query → เพิ่ม bonus score
-            bonus = 0.0
-            for fname in filename_priorities:
-                if fname.lower() in path.lower():
-                    bonus += filename_priorities[fname]
-            
-            adjusted_score = score + bonus
-            
-            # ถ้าไฟล์นี้มีเกิน 2 slots แล้ว → ลดคะแนนลง 50%
-            # (ไม่ลงโทษไฟล์ที่ผู้ใช้ระบุชื่อใน query)
-            is_named = any(fname.lower() in path.lower() for fname in filename_priorities)
-            if path_counts[path] >= 2 and not is_named:
-                adjusted_score *= 0.5
-            
-            path_counts[path] += 1
-            diverse_scores.append((adjusted_score, rid))
-    
-        diverse_scores.sort(reverse=True)
-        return [self._chunk(rid, round(score, 3), 0.0) for score, rid in diverse_scores[:k]]
+        if q_vec is None:
+            return {}
+        import numpy as np
+        qa = np.array(q_vec)
+        out = {}
+        ids = list(cand)
+        for i in range(0, len(ids), 500):
+            part = ids[i:i + 500]
+            sql = "SELECT chunk_id, vec FROM embeddings WHERE chunk_id IN (%s)" % ",".join("?" * len(part))
+            for cid, vj in self.db.execute(sql, part):
+                v = np.array(json.loads(vj))
+                out[cid] = float(np.dot(qa, v) / (np.linalg.norm(qa) * np.linalg.norm(v) + 1e-8))
+        return out
 
     def match_stats(self, query, cap=5000):
         """นับว่าในไฟล์มีกี่แถวที่ตรงกับคำถาม "พอๆ กับแถวที่ดีที่สุด" → ใช้เตือนเมื่อแสดงไม่ครบ"""
